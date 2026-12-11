@@ -18,10 +18,13 @@ test('halaman index pembayaran dapat dimuat', function () {
 test('pembayaran baru tersimpan dan termin ikut diperbarui', function () {
     $finance = User::factory()->finance()->create();
     $client = Client::factory()->create();
-    $term = PaymentTerm::factory()->create([
+    $term = PaymentTerm::query()->create([
         'client_id' => $client->id,
+        'label' => 'DP',
+        'sequence' => 1,
         'amount' => 10000000,
         'paid_amount' => 0,
+        'status' => PaymentTermStatus::Unpaid,
     ]);
 
     $this->actingAs($finance)
@@ -64,7 +67,7 @@ test('form pembayaran tidak valid ditolak', function () {
 
 test('update pembayaran mengubah data yang tersimpan', function () {
     $finance = User::factory()->finance()->create();
-    $payment = Payment::factory()->create(['notes' => 'Catatan lama']);
+    $payment = Payment::factory()->create(['notes' => 'Catatan lama', 'payment_term_id' => null]);
 
     $this->actingAs($finance)
         ->from(route('payments.index'))
@@ -87,10 +90,13 @@ test('update pembayaran mengubah data yang tersimpan', function () {
 test('void pembayaran mengubah status menjadi batal', function () {
     $finance = User::factory()->finance()->create();
     $client = Client::factory()->create();
-    $term = PaymentTerm::factory()->create([
+    $term = PaymentTerm::query()->create([
         'client_id' => $client->id,
+        'label' => 'Pelunasan',
+        'sequence' => 1,
         'amount' => 8000000,
         'paid_amount' => 0,
+        'status' => PaymentTermStatus::Unpaid,
     ]);
     $payment = Payment::factory()->create([
         'client_id' => $client->id,
@@ -115,7 +121,7 @@ test('void pembayaran mengubah status menjadi batal', function () {
 
 test('hapus pembayaran menghapus record dari database', function () {
     $finance = User::factory()->finance()->create();
-    $payment = Payment::factory()->create();
+    $payment = Payment::factory()->create(['payment_term_id' => null]);
 
     $this->actingAs($finance)
         ->from(route('payments.index'))
@@ -151,17 +157,25 @@ test('termin pembayaran dapat ditambahkan', function () {
 
 test('termin pembayaran dapat diubah', function () {
     $finance = User::factory()->finance()->create();
-    $term = PaymentTerm::factory()->create(['label' => 'DP Lama', 'amount' => 3000000]);
+    $client = Client::factory()->create();
+    $term = PaymentTerm::query()->create([
+        'client_id' => $client->id,
+        'label' => 'DP Lama',
+        'sequence' => 1,
+        'amount' => 3000000,
+        'paid_amount' => 0,
+        'status' => PaymentTermStatus::Unpaid,
+    ]);
 
     $this->actingAs($finance)
-        ->from(route('clients.show', $term->client))
+        ->from(route('clients.show', $client))
         ->put(route('payment-terms.update', $term), [
             'label' => 'DP Baru',
             'sequence' => 2,
             'due_date' => '2027-02-20',
             'amount' => 4500000,
         ])
-        ->assertRedirect(route('clients.show', $term->client));
+        ->assertRedirect(route('clients.show', $client));
 
     $this->assertDatabaseHas('payment_terms', [
         'id' => $term->id,
@@ -173,12 +187,28 @@ test('termin pembayaran dapat diubah', function () {
 
 test('termin pembayaran dapat dihapus', function () {
     $finance = User::factory()->finance()->create();
-    $term = PaymentTerm::factory()->create();
+    $client = Client::factory()->create();
+    $term = PaymentTerm::query()->create([
+        'client_id' => $client->id,
+        'label' => 'Termin Uji',
+        'sequence' => 3,
+        'amount' => 1000000,
+        'paid_amount' => 0,
+        'status' => PaymentTermStatus::Unpaid,
+    ]);
 
     $this->actingAs($finance)
-        ->from(route('clients.show', $term->client))
+        ->from(route('clients.show', $client))
         ->delete(route('payment-terms.destroy', $term))
-        ->assertRedirect(route('clients.show', $term->client));
+        ->assertRedirect(route('clients.show', $client));
 
     $this->assertDatabaseMissing('payment_terms', ['id' => $term->id]);
+});
+
+test('factory PaymentTerm selalu dapat membuat record tanpa error', function () {
+    foreach (range(1, 20) as $index) {
+        PaymentTerm::factory()->create(['due_date' => '2027-0'.($index % 9 + 1).'-15']);
+    }
+
+    expect(PaymentTerm::count())->toBe(20);
 });

@@ -31,7 +31,7 @@ class ClientVendorFactory extends Factory
             'agreed_price' => $agreed,
             'paid_amount' => 0,
             'status' => VendorAssignmentStatus::Pending,
-            'due_date' => fake()->optional()->dateTimeBetween('+1 week', '+2 months')->format('Y-m-d'),
+            'due_date' => fake()->boolean(70) ? fake()->dateTimeBetween('+1 week', '+2 months')->format('Y-m-d') : null,
             'assigned_by' => User::factory(),
             'notes' => fake()->optional()->sentence(),
         ];

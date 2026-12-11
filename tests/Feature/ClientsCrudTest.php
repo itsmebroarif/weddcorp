@@ -320,3 +320,11 @@ test('penugasan vendor klien dapat ditambahkan, diubah, dan dihapus', function (
 
     $this->assertDatabaseMissing('client_vendors', ['id' => $assignment->id]);
 });
+
+test('factory ClientVendor selalu dapat membuat record tanpa error', function () {
+    foreach (range(1, 20) as $index) {
+        ClientVendor::factory()->create(['due_date' => '2027-0'.($index % 9 + 1).'-15']);
+    }
+
+    expect(ClientVendor::count())->toBe(20);
+});

@@ -21,9 +21,10 @@ class ClientVendorController extends Controller
         $client->vendorAssignments()->create($data);
 
         session()->flash(
-            'success', 
+            'success',
             'Vendor berhasil ditugaskan ke klien.'
         );
+
         return redirect()->back();
     }
 

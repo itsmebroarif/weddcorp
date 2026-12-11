@@ -103,7 +103,7 @@ test('finalisasi dokumen mengubah status menjadi final', function () {
 
 test('dokumen final tidak dapat diedit', function () {
     $admin = User::factory()->admin()->create();
-    $document = GeneratedDocument::factory()->final();
+    $document = GeneratedDocument::factory()->final()->create();
 
     $this->actingAs($admin)
         ->put(route('documents.update', $document), ['title' => 'Dicoba Diedit'])
@@ -117,7 +117,7 @@ test('dokumen final tidak dapat diedit', function () {
 
 test('dokumen final dapat dicetak', function () {
     $admin = User::factory()->admin()->create();
-    $document = GeneratedDocument::factory()->final();
+    $document = GeneratedDocument::factory()->final()->create();
 
     $this->actingAs($admin)
         ->get(route('documents.print', $document))

@@ -71,6 +71,38 @@ class NotificationService
     }
 
     /**
+     * Kirim ulang notifikasi yang gagal (tombol "Kirim Ulang" di halaman notifikasi).
+     *
+     * Hanya kanal WhatsApp yang dapat dikirim ulang (gateway sudah tersedia);
+     * kanal lain dikembalikan apa adanya dengan pesan galat.
+     * Kegagalan tidak melempar exception (prd.md N4).
+     */
+    public function retry(NotificationLog $log): NotificationLog
+    {
+        if ($log->channel !== NotificationChannel::Whatsapp || $log->status === NotificationStatus::Sent) {
+            return $log;
+        }
+
+        try {
+            /** @var WhatsappSender $sender */
+            $sender = app(WhatsappSender::class);
+
+            $result = $sender->send((string) $log->recipient, (string) $log->body);
+        } catch (\Throwable $exception) {
+            $result = WhatsappSendResult::failed($exception->getMessage());
+        }
+
+        $log->status = $result->success ? NotificationStatus::Sent : NotificationStatus::Failed;
+        $log->external_id = $result->externalId;
+        $log->error_message = $result->error;
+        $log->sent_at = $result->success ? now() : null;
+        $log->retry_count = $log->retry_count + 1;
+        $log->save();
+
+        return $log;
+    }
+
+    /**
      * Kirim pesan WhatsApp dan catat hasilnya ke notification_logs.
      *
      * Kegagalan pengiriman TIDAK melempar exception (prd.md N4).

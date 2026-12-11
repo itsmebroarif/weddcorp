@@ -43,9 +43,11 @@ test('pengeluaran baru tersimpan melalui form create', function () {
         'category' => 'Transportasi',
         'description' => 'Transport dekorasi',
         'amount' => 1500000,
-        'incurred_at' => '2026-12-05',
+        'incurred_at' => '2026-12-05 00:00:00',
         'recorded_by' => $finance->id,
     ]);
+
+    expect(Expense::query()->firstOrFail()->incurred_at->toDateString())->toBe('2026-12-05');
 });
 
 test('form create pengeluaran menolak data yang tidak lengkap', function () {

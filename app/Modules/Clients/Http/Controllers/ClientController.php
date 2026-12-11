@@ -130,10 +130,12 @@ class ClientController extends Controller
             $this->clients->update($client, $request->validated());
         } catch (DomainException $exception) {
             session()->flash('error', $exception->getMessage());
+
             return redirect()->back()->withInput();
         }
 
-        session()->flash('success','Data klien berhasil di update.');
+        session()->flash('success', 'Data klien berhasil di update.');
+
         return redirect()->route('clients.show', $client);
     }
 
@@ -142,6 +144,7 @@ class ClientController extends Controller
         $this->authorize('clients.manage');
         $client->delete();
         session()->flash('success', 'Klien berhasil dihapus.');
+
         return redirect()->route('clients.index');
     }
 

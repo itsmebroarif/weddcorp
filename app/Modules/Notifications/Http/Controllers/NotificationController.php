@@ -2,6 +2,7 @@
 
 namespace App\Modules\Notifications\Http\Controllers;
 
+use App\Core\Enums\NotificationStatus;
 use App\Core\Http\Controllers\Controller;
 use App\Modules\Notifications\Models\NotificationLog;
 use App\Modules\Notifications\Services\NotificationService;
@@ -37,6 +38,19 @@ class NotificationController extends Controller
         $count = $this->notifications->markAllRead();
 
         session()->flash('success', "Semua notifikasi ({$count}) ditandai sudah dibaca.");
+
+        return redirect()->back();
+    }
+
+    public function retry(NotificationLog $notificationLog): RedirectResponse
+    {
+        $log = $this->notifications->retry($notificationLog);
+
+        if ($log->status === NotificationStatus::Sent) {
+            session()->flash('success', 'Notifikasi berhasil dikirim ulang.');
+        } else {
+            session()->flash('error', 'Pengiriman ulang gagal: '.($log->error_message ?? 'tidak diketahui'));
+        }
 
         return redirect()->back();
     }
