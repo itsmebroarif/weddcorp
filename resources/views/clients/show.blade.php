@@ -143,7 +143,7 @@
                                 <td class="text-right text-success">{{ \App\Core\Support\Rupiah::format($item->total_price - $item->total_cost) }}</td>
                                 <td class="text-center">
                                     @can('clients.manage')
-                                        <form action="{{ route('packages.client-items.destroy', [$client, $item]) }}" method="POST" onsubmit="return confirm('Hapus item ini?')">
+                                        <form action="{{ route('packages.client-items.destroy', [$client, $item]) }}" method="POST" data-confirm="Hapus item ini?">
                                             @csrf
                                             @method('DELETE')
                                             <button class="btn btn-sm btn-outline-danger" title="Hapus"><i class="fas fa-trash"></i></button>

@@ -46,7 +46,7 @@
                                     <i class="fas fa-pen"></i>
                                 </a>
                                 <form action="{{ route('document-templates.destroy', $template) }}" method="POST" class="d-inline"
-                                      onsubmit="return confirm('Hapus template ini?')">
+                                      data-confirm="Hapus template ini?">
                                     @csrf
                                     @method('DELETE')
                                     <button class="btn btn-sm btn-outline-danger" title="Hapus"><i class="fas fa-trash"></i></button>

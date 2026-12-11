@@ -6,10 +6,10 @@ use App\Core\Enums\PaymentMethod;
 use App\Core\Enums\PaymentStatus;
 use App\Core\Exceptions\DomainException;
 use App\Core\Http\Controllers\Controller;
-use App\Core\Support\Rupiah;
 use App\Modules\Clients\Models\Client;
 use App\Modules\Payments\Http\Requests\StorePaymentRequest;
 use App\Modules\Payments\Http\Requests\UpdatePaymentRequest;
+use App\Modules\Payments\Models\Expense;
 use App\Modules\Payments\Models\Payment;
 use App\Modules\Payments\Models\PaymentTerm;
 use App\Modules\Payments\Services\PaymentService;
@@ -51,12 +51,18 @@ class PaymentController extends Controller
 
         $payments = $query->latest('paid_at')->paginate(15)->withQueryString();
 
-        $total = (float) $payments->sum('amount');
+        $totalMasuk = (float) Payment::query()
+            ->where('status', PaymentStatus::Paid)
+            ->sum('amount');
+        $totalKeluar = (float) Expense::query()->sum('amount');
+        $piutang = max(0, (float) Client::query()->sum('total_budget') - $totalMasuk);
 
         return view('payments.index', [
             'payments' => $payments,
             'filters' => $request->only(['q', 'status', 'date_from', 'date_to']),
-            'totalLabel' => Rupiah::format($total),
+            'totalMasuk' => $totalMasuk,
+            'totalKeluar' => $totalKeluar,
+            'piutang' => $piutang,
             'statuses' => PaymentStatus::cases(),
             'methods' => PaymentMethod::cases(),
             'clients' => Client::query()->orderBy('groom_name')->get(['id', 'groom_name', 'bride_name']),

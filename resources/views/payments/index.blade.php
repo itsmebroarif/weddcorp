@@ -125,13 +125,13 @@
                             @can('payments.manage')
                                 @if ($payment->status?->value !== 'void')
                                     <form action="{{ route('payments.void', $payment) }}" method="POST" class="d-inline"
-                                          onsubmit="return confirm('Batalkan pembayaran ini? Status menjadi Dibatalkan.')">
+                                          data-confirm="Batalkan pembayaran ini? Status menjadi Dibatalkan.">
                                         @csrf
                                         <button class="btn btn-sm btn-outline-warning" title="Batalkan (void)"><i class="fas fa-ban"></i></button>
                                     </form>
                                 @endif
                                 <form action="{{ route('payments.destroy', $payment) }}" method="POST" class="d-inline"
-                                      onsubmit="return confirm('Hapus pembayaran ini?')">
+                                      data-confirm="Hapus pembayaran ini?">
                                     @csrf
                                     @method('DELETE')
                                     <button class="btn btn-sm btn-outline-danger" title="Hapus"><i class="fas fa-trash"></i></button>

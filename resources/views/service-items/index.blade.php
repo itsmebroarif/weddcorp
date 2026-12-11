@@ -83,7 +83,7 @@
                                     <i class="fas fa-pen"></i>
                                 </a>
                                 <form action="{{ route('service-items.destroy', $item) }}" method="POST" class="d-inline"
-                                      onsubmit="return confirm('Hapus item ini?')">
+                                      data-confirm="Hapus item ini?">
                                     @csrf
                                     @method('DELETE')
                                     <button class="btn btn-sm btn-outline-danger" title="Hapus"><i class="fas fa-trash"></i></button>

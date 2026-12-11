@@ -60,9 +60,12 @@ class DashboardController extends Controller
 
         $latestPayments = Payment::query()
             ->with('client')
+            ->where('status', '!=', PaymentStatus::Void)
             ->latest('paid_at')
             ->limit(5)
             ->get();
+
+        $chartData = $this->chartData();
 
         return view('dashboard.index', [
             'leadsBulanIni' => $leadsBulanIni,
@@ -75,6 +78,39 @@ class DashboardController extends Controller
             'unreadNotifications' => $this->notifications->unreadCount(),
             'latestClients' => $latestClients,
             'latestPayments' => $latestPayments,
+            'chartData' => $chartData,
         ]);
+    }
+
+    /**
+     * Data grafik 6 bulan terakhir: omzet (bar) dan lead baru (line).
+     *
+     * @return array{labels: list<string>, revenue: list<float>, leads: list<int>}
+     */
+    private function chartData(): array
+    {
+        $labels = [];
+        $revenue = [];
+        $leads = [];
+
+        for ($monthsAgo = 5; $monthsAgo >= 0; $monthsAgo--) {
+            $start = now()->startOfMonth()->subMonths($monthsAgo);
+            $end = $start->copy()->endOfMonth();
+
+            $labels[] = $start->locale('id')->isoFormat('MMM Y');
+            $revenue[] = (float) Payment::query()
+                ->where('status', PaymentStatus::Paid)
+                ->whereBetween('paid_at', [$start, $end])
+                ->sum('amount');
+            $leads[] = Client::query()
+                ->whereBetween('created_at', [$start, $end])
+                ->count();
+        }
+
+        return [
+            'labels' => $labels,
+            'revenue' => $revenue,
+            'leads' => $leads,
+        ];
     }
 }

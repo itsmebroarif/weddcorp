@@ -4,6 +4,7 @@ use App\Core\Enums\PaymentStatus;
 use App\Core\Enums\PaymentTermStatus;
 use App\Modules\Auth\Models\User;
 use App\Modules\Clients\Models\Client;
+use App\Modules\Payments\Models\Expense;
 use App\Modules\Payments\Models\Payment;
 use App\Modules\Payments\Models\PaymentTerm;
 
@@ -13,6 +14,20 @@ test('halaman index pembayaran dapat dimuat', function () {
     $this->actingAs($finance)
         ->get(route('payments.index'))
         ->assertOk();
+});
+
+test('KPI rekap kas menghitung pembayaran lunas dan pengeluaran', function () {
+    $finance = User::factory()->finance()->create();
+
+    Payment::factory()->create(['status' => PaymentStatus::Paid, 'amount' => 5000000]);
+    Payment::factory()->create(['status' => PaymentStatus::Void, 'amount' => 9000000]);
+    Expense::factory()->create(['amount' => 2000000]);
+
+    $this->actingAs($finance)
+        ->get(route('payments.index'))
+        ->assertOk()
+        ->assertViewHas('totalMasuk', fn ($value): bool => (float) $value === 5000000.0)
+        ->assertViewHas('totalKeluar', fn ($value): bool => (float) $value === 2000000.0);
 });
 
 test('pembayaran baru tersimpan dan termin ikut diperbarui', function () {

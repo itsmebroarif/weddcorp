@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\Enums\ClientStatus;
+use App\Core\Support\HtmlSanitizer;
 use App\Core\Support\PhoneNormalizer;
 use App\Core\Support\RomanMonth;
 use App\Core\Support\Rupiah;
@@ -33,6 +34,31 @@ test('RomanMonth mengubah bulan menjadi angka romawi', function () {
 test('RomanMonth menolak bulan di luar rentang', function () {
     RomanMonth::from(13);
 })->throws(InvalidArgumentException::class);
+
+test('HtmlSanitizer membuang script, event handler, dan URL javascript', function () {
+    $clean = HtmlSanitizer::sanitize(
+        '<p onclick="alert(1)">Halo <script>alert(2)</script>'
+        .'<a href="javascript:alert(3)">tautan</a></p>'
+    );
+
+    expect($clean)->toContain('Halo')
+        ->toContain('tautan')
+        ->not->toContain('<script')
+        ->not->toContain('onclick')
+        ->not->toContain('javascript:');
+});
+
+test('HtmlSanitizer mempertahankan tabel surat dan gambar base64 yang aman', function () {
+    $clean = HtmlSanitizer::sanitize(
+        '<table><tr><td>Item</td></tr></table>'
+        .'<img src="data:image/png;base64,iVBORw0KGgo=" alt="logo">'
+        .'<img src="data:text/html;base64,PHNjcmlwdD4=" alt="xss">'
+    );
+
+    expect($clean)->toContain('<table>')
+        ->toContain('data:image/png;base64')
+        ->not->toContain('data:text/html');
+});
 
 test('ClientStatus hanya mengizinkan transisi valid', function () {
     expect(ClientStatus::Inquiry->canTransitionTo(ClientStatus::Meeting))->toBeTrue()

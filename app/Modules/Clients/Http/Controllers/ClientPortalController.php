@@ -27,6 +27,9 @@ class ClientPortalController extends Controller
             'paymentTerms',
             'rundowns:id,client_id,title,start_time,end_time,location',
             'packageItems:id,client_id,name,qty,selling_price,discount,total_price,type,sort_order',
+            'payments' => fn ($query) => $query
+                ->where('status', '!=', PaymentStatus::Void->value)
+                ->orderBy('paid_at'),
         ]);
 
         $totalPaid = (float) Payment::query()

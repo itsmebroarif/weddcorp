@@ -91,7 +91,7 @@
                                     <i class="fas fa-pen"></i>
                                 </a>
                                 <form action="{{ route('expenses.destroy', $expense) }}" method="POST" class="d-inline"
-                                      onsubmit="return confirm('Hapus pengeluaran ini?')">
+                                      data-confirm="Hapus pengeluaran ini?">
                                     @csrf
                                     @method('DELETE')
                                     <button class="btn btn-sm btn-outline-danger" title="Hapus"><i class="fas fa-trash"></i></button>

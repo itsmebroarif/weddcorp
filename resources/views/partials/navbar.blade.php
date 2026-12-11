@@ -25,7 +25,7 @@
                     <i class="fas fa-envelope mr-2"></i> Lihat semua notifikasi
                 </a>
                 <div class="dropdown-divider"></div>
-                <a href="{{ route('notifications.read-all') }}" class="dropdown-item text-center"
+                <a href="#" class="dropdown-item text-center"
                    onclick="event.preventDefault(); document.getElementById('read-all-form').submit();">
                     Tandai semua dibaca
                 </a>

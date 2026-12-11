@@ -7,6 +7,7 @@ use App\Core\Enums\DocumentStatus;
 use App\Core\Enums\DocumentType;
 use App\Core\Exceptions\DomainException;
 use App\Core\Http\Controllers\Controller;
+use App\Core\Support\HtmlSanitizer;
 use App\Modules\Clients\Models\Client;
 use App\Modules\Documents\Http\Requests\StoreGeneratedDocumentRequest;
 use App\Modules\Documents\Http\Requests\UpdateGeneratedDocumentRequest;
@@ -89,7 +90,7 @@ class GeneratedDocumentController extends Controller
             'tanggal_surat' => Carbon::now()->locale('id')->isoFormat('D MMMM YYYY'),
         ]);
 
-        $content = $this->parser->parse($template->body, $context);
+        $content = HtmlSanitizer::sanitize($this->parser->parse($template->body, $context));
 
         $document = GeneratedDocument::create([
             'document_template_id' => $template->id,
@@ -115,7 +116,13 @@ class GeneratedDocumentController extends Controller
                 throw DomainException::because('Dokumen final tidak bisa diedit');
             }
 
-            $generatedDocument->update($request->validated());
+            $data = $request->validated();
+
+            if (array_key_exists('content', $data)) {
+                $data['content'] = HtmlSanitizer::sanitize($data['content']);
+            }
+
+            $generatedDocument->update($data);
         } catch (DomainException $exception) {
             abort(422, $exception->getMessage());
         }
@@ -154,7 +161,7 @@ class GeneratedDocumentController extends Controller
         /** @var PdfRenderer $renderer */
         $renderer = app(PdfRenderer::class);
 
-        return response($renderer->render($generatedDocument->content), 200, [
+        return response($renderer->render(HtmlSanitizer::sanitize($generatedDocument->content)), 200, [
             'Content-Type' => 'text/html; charset=utf-8',
         ]);
     }

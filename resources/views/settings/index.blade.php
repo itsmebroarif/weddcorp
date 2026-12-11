@@ -161,7 +161,7 @@
 
                 @can('settings.manage')
                     <form action="{{ route('settings.api-key.rotate') }}" method="POST" class="d-inline"
-                          onsubmit="return confirm('Rotasi API key? Key lama tidak akan berlaku lagi.')">
+                          data-confirm="Rotasi API key? Key lama tidak akan berlaku lagi.">
                         @csrf
                         <button type="submit" class="btn btn-warning">
                             <i class="fas fa-sync-alt mr-1"></i> Rotasi API Key

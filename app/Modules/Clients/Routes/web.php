@@ -37,4 +37,5 @@ Route::middleware('auth')->group(function (): void {
 
 Route::get('/client-portal/{uuid}', [ClientPortalController::class, 'show'])
     ->whereUuid('uuid')
+    ->middleware('throttle:60,1')
     ->name('clients.portal');

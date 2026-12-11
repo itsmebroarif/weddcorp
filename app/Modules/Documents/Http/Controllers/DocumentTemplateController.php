@@ -4,6 +4,7 @@ namespace App\Modules\Documents\Http\Controllers;
 
 use App\Core\Enums\DocumentType;
 use App\Core\Http\Controllers\Controller;
+use App\Core\Support\HtmlSanitizer;
 use App\Modules\Documents\Http\Requests\StoreDocumentTemplateRequest;
 use App\Modules\Documents\Http\Requests\UpdateDocumentTemplateRequest;
 use App\Modules\Documents\Models\DocumentTemplate;
@@ -52,6 +53,7 @@ class DocumentTemplateController extends Controller
     public function store(StoreDocumentTemplateRequest $request): RedirectResponse
     {
         $data = $request->validated();
+        $data['body'] = HtmlSanitizer::sanitize($data['body']);
         $data['slug'] = $this->uniqueSlug($data['name']);
         $data['is_active'] = $request->boolean('is_active', true);
         $data['created_by'] = $request->user()?->id;
@@ -76,6 +78,7 @@ class DocumentTemplateController extends Controller
     public function update(DocumentTemplate $documentTemplate, UpdateDocumentTemplateRequest $request): RedirectResponse
     {
         $data = $request->validated();
+        $data['body'] = HtmlSanitizer::sanitize($data['body']);
         $data['slug'] = $this->uniqueSlug($data['name'], $documentTemplate);
         $data['is_active'] = $request->boolean('is_active', true);
 

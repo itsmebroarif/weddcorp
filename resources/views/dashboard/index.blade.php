@@ -47,6 +47,23 @@
         </div>
     </div>
 
+    {{-- Grafik omzet & lead (Chart.js lokal, prd.md M0-02) --}}
+    <div class="row">
+        <div class="col-12 mb-3">
+            <div class="card card-animate">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong>Omzet &amp; Lead — 6 Bulan Terakhir</strong>
+                    <span class="small text-muted">Omzet dari pembayaran berstatus lunas</span>
+                </div>
+                <div class="card-body">
+                    <div class="chart-box" style="height: 280px;">
+                        <canvas id="revenue-chart" aria-label="Grafik omzet dan lead" role="img"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="row">
         {{-- Klien terbaru --}}
         <div class="col-lg-7 mb-3">
@@ -130,3 +147,86 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        (function () {
+            'use strict';
+
+            var canvas = document.getElementById('revenue-chart');
+            if (!canvas || typeof window.Chart === 'undefined') return;
+
+            var chart = @json($chartData ?? ['labels' => [], 'revenue' => [], 'leads' => []]);
+            var accent = getComputedStyle(document.documentElement).getPropertyValue('--crm-accent').trim() || '#007bff';
+
+            new window.Chart(canvas.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: chart.labels,
+                    datasets: [
+                        {
+                            label: 'Omzet (Rp)',
+                            data: chart.revenue,
+                            backgroundColor: accent + '99',
+                            borderColor: accent,
+                            borderWidth: 1,
+                            borderRadius: 6,
+                            maxBarThickness: 46,
+                            yAxisID: 'y'
+                        },
+                        {
+                            type: 'line',
+                            label: 'Lead Baru',
+                            data: chart.leads,
+                            borderColor: '#28a745',
+                            backgroundColor: '#28a745',
+                            borderWidth: 2,
+                            tension: 0.35,
+                            pointRadius: 3,
+                            pointHoverRadius: 5,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    if (context.dataset.yAxisID === 'y') {
+                                        return ' Omzet: ' + new Intl.NumberFormat('id-ID', {
+                                            style: 'currency', currency: 'IDR', maximumFractionDigits: 0
+                                        }).format(context.parsed.y);
+                                    }
+                                    return ' Lead: ' + context.parsed.y;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function (value) {
+                                    return value >= 1000000
+                                        ? 'Rp ' + (value / 1000000).toFixed(0) + ' jt'
+                                        : 'Rp ' + value;
+                                }
+                            }
+                        },
+                        y1: {
+                            beginAtZero: true,
+                            position: 'right',
+                            grid: { drawOnChartArea: false },
+                            ticks: { precision: 0 }
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+@endpush

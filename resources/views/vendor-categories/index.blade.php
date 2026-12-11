@@ -44,7 +44,7 @@
                                     <i class="fas fa-pen"></i>
                                 </a>
                                 <form action="{{ route('vendor-categories.destroy', $category) }}" method="POST" class="d-inline"
-                                      onsubmit="return confirm('Hapus kategori ini?')">
+                                      data-confirm="Hapus kategori ini?">
                                     @csrf
                                     @method('DELETE')
                                     <button class="btn btn-sm btn-outline-danger" title="Hapus"><i class="fas fa-trash"></i></button>

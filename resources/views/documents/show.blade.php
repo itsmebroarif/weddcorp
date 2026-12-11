@@ -19,7 +19,7 @@
             @can('documents.manage')
                 @if ($document->isEditable() ?? false)
                     <form action="{{ route('documents.finalize', $document) }}" method="POST" class="d-inline"
-                          onsubmit="return confirm('Finalisasi dokumen? Setelah final, dokumen terkunci.')">
+                          data-confirm="Finalisasi dokumen? Setelah final, dokumen terkunci.">
                         @csrf
                         <button class="btn btn-success"><i class="fas fa-lock mr-1"></i> Finalisasi</button>
                     </form>
@@ -38,7 +38,7 @@
 
     <div class="card">
         <div class="card-body p-4 bg-white" style="max-width: 900px; margin: 0 auto;">
-            {!! $document->content ?? '' !!}
+            {!! \App\Core\Support\HtmlSanitizer::sanitize($document->content) !!}
         </div>
     </div>
 

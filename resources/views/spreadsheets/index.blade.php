@@ -72,7 +72,7 @@
                             </a>
                             @can('spreadsheets.manage')
                                 <form action="{{ route('spreadsheets.destroy', $sheet) }}" method="POST" class="d-inline"
-                                      onsubmit="return confirm('Hapus spreadsheet ini?')">
+                                      data-confirm="Hapus spreadsheet ini?">
                                     @csrf
                                     @method('DELETE')
                                     <button class="btn btn-sm btn-outline-danger" title="Hapus"><i class="fas fa-trash"></i></button>
