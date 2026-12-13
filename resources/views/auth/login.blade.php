@@ -9,8 +9,10 @@
     <link rel="stylesheet" href="{{ asset('template/plugins/bootstrap/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('template/dist/css/adminlte.min.css') }}">
     <style>
-        body { background: linear-gradient(135deg, #1f2a44 0%, #2f4058 100%); min-height: 100vh; font-family: "Segoe UI", Arial, sans-serif; }
-        .login-card { max-width: 420px; margin: 8vh auto; border: 0; border-radius: 12px; box-shadow: 0 18px 40px rgba(0,0,0,.35); }
+        body { background: #1b2536; min-height: 100vh; font-family: "Roboto", "Segoe UI", Arial, sans-serif; }
+        .login-card { max-width: 420px; margin: 8vh auto; border: 0; border-radius: 24px; box-shadow: 0 18px 40px rgba(0,0,0,.35); }
+        .login-card .form-control { border-radius: 12px; min-height: 44px; }
+        .login-card .btn { border-radius: 999px; min-height: 44px; }
         .brand-title { font-weight: 800; letter-spacing: .5px; }
         .demo-box { background: #f8f9fa; border: 1px dashed #adb5bd; border-radius: 8px; font-size: .85rem; }
         .demo-box code { background: #e9ecef; padding: 1px 5px; border-radius: 4px; }

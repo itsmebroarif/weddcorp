@@ -4,9 +4,11 @@ namespace App\Modules\Auth\Models;
 
 use App\Core\Enums\UserRole;
 use App\Core\Traits\Auditable;
+use App\Modules\Auth\Models\Role;
 use App\Modules\Clients\Models\Client;
 use App\Modules\Payments\Models\Payment;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -51,14 +53,25 @@ class User extends Authenticatable
             'password' => 'hashed',
             'last_login_at' => 'datetime',
             'role' => UserRole::class,
+            'is_active' => 'boolean',
         ];
     }
 
-    protected array $auditableAttributes = ['name', 'email', 'role'];
+    protected array $auditableAttributes = ['name', 'email', 'role', 'is_active'];
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === UserRole::SuperAdmin;
+    }
 
     public function isAdmin(): bool
     {
         return $this->role === UserRole::Admin;
+    }
+
+    public function isPic(): bool
+    {
+        return $this->role === UserRole::Pic;
     }
 
     public function isCoordinator(): bool
@@ -74,6 +87,12 @@ class User extends Authenticatable
     public function roleLabel(): string
     {
         return $this->role?->label() ?? '-';
+    }
+
+    /** @return BelongsTo<Role, $this> */
+    public function roleRecord(): BelongsTo
+    {
+        return $this->belongsTo(Role::class, 'role', 'name');
     }
 
     /** @return HasMany<Client, $this> */

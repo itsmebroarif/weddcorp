@@ -31,6 +31,9 @@ test('semua halaman GET utama dapat dimuat tanpa error', function () {
 
     $pages = [
         'dashboard.index' => [],
+        'dashboard.presentation' => [],
+        'dashboard.report' => [],
+        'guide.index' => [],
 
         'clients.index' => [],
         'clients.create' => [],

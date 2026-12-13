@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{{ asset('template/dist/css/adminlte.min.css') }}">
     <style>
         body { background: #f4f6f9; font-family: "Segoe UI", Arial, sans-serif; }
-        .portal-hero { background: linear-gradient(135deg, #1f2a44, #2f4058); color: #fff; border-radius: 12px; padding: 2rem; }
+        .portal-hero { background: #1b2536; color: #fff; border-radius: 16px; padding: 2rem; }
         .card { border: 0; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.06); }
         .table thead th { font-size: .85rem; text-transform: uppercase; letter-spacing: .3px; }
     </style>

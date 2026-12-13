@@ -7,16 +7,30 @@ namespace App\Core\Enums;
  */
 enum UserRole: string
 {
+    case SuperAdmin = 'super_admin';
     case Admin = 'admin';
+    case Pic = 'pic';
     case Coordinator = 'coordinator';
     case Finance = 'finance';
 
     public function label(): string
     {
         return match ($this) {
+            self::SuperAdmin => 'Super Admin',
             self::Admin => 'Administrator',
+            self::Pic => 'PIC',
             self::Coordinator => 'Koordinator',
             self::Finance => 'Keuangan',
         };
+    }
+
+    /**
+     * Role yang dikelola lewat tab Pengelolaan Akun.
+     *
+     * @return list<UserRole>
+     */
+    public static function manageable(): array
+    {
+        return [self::Pic, self::Coordinator];
     }
 }

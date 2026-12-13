@@ -127,23 +127,6 @@ class Appearance
 .text-primary { color: var(--crm-accent) !important; }
 .bg-primary { background-color: var(--crm-accent) !important; }
 .border-primary { border-color: var(--crm-accent) !important; }
-.btn-primary, .nav-link.active, .sidebar .nav-link.active,
-.page-item.active .page-link, .main-header .navbar-nav .active .nav-link {
-    background-color: var(--crm-accent) !important;
-    border-color: var(--crm-accent) !important;
-    color: #fff !important;
-}
-.btn-primary:hover, .btn-primary:focus, .btn-primary:active,
-.sidebar .nav-link.active:hover, .sidebar .nav-link.active:focus {
-    background-color: var(--crm-accent) !important;
-    border-color: var(--crm-accent) !important;
-    filter: brightness(0.85);
-}
-.btn-outline-primary:hover {
-    background-color: var(--crm-accent) !important;
-    border-color: var(--crm-accent) !important;
-    color: #fff !important;
-}
 CSS;
     }
 }
