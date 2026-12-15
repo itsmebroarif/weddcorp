@@ -11,6 +11,19 @@ test('halaman index pengaturan dapat dimuat oleh admin', function () {
         ->assertOk();
 });
 
+test('whatsapp dan webhook tampil sebagai satu tab API Connect', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->get(route('settings.index'))
+        ->assertOk()
+        ->assertSee('API Connect')
+        ->assertSee('Endpoint Gateway')
+        ->assertSee('API Key Webhook')
+        ->assertDontSee('href="#group-whatsapp"', false)
+        ->assertDontSee('href="#group-webhook"', false);
+});
+
 test('pengaturan identitas perusahaan tersimpan', function () {
     $admin = User::factory()->admin()->create();
 

@@ -2,6 +2,10 @@
 
 @section('title', 'Dokumen — '.($document->document_number ?? ''))
 
+@push('styles')
+<style>{!! \App\Core\Support\DocumentStyles::CSS !!}</style>
+@endpush
+
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-3 no-print">
         <div>
@@ -37,8 +41,36 @@
     @endif
 
     <div class="card">
-        <div class="card-body p-4 bg-white" style="max-width: 900px; margin: 0 auto;">
-            {!! \App\Core\Support\HtmlSanitizer::sanitize($document->content) !!}
+        <div class="card-body p-0 bg-white">
+            <main class="doc-paper p-4">
+                <header class="doc-letterhead">
+                    <div class="doc-letterhead__brand">
+                        @if (! empty($company['logo']))
+                            <img class="doc-letterhead__logo" src="{{ $company['logo'] }}" alt="">
+                        @else
+                            <span class="doc-letterhead__fallback">W</span>
+                        @endif
+                        <div>
+                            <div class="doc-letterhead__name">{{ $company['name'] }}</div>
+                            <div class="doc-letterhead__meta">{{ $company['address'] }}</div>
+                        </div>
+                    </div>
+                    <div class="doc-letterhead__contact">
+                        @if ($company['phone'] !== '' || $company['email'] !== '')
+                            <strong>{{ trim($company['phone'].' · '.$company['email'], ' ·') }}</strong>
+                        @endif
+                    </div>
+                </header>
+
+                <div class="doc-content">
+                    {!! \App\Core\Support\HtmlSanitizer::sanitize($document->content) !!}
+                </div>
+
+                <footer class="doc-footer">
+                    <span>{{ $company['name'] }}</span>
+                    <span>Dokumen ini dihasilkan oleh WedFlow CRM</span>
+                </footer>
+            </main>
         </div>
     </div>
 

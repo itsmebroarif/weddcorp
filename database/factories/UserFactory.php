@@ -33,15 +33,26 @@ class UserFactory extends Factory
             'phone' => fake()->numerify('628##########'),
             'password' => static::$password ??= Hash::make('password'),
             'role' => UserRole::Coordinator,
+            'is_active' => true,
             'avatar' => null,
             'last_login_at' => null,
             'remember_token' => Str::random(10),
         ];
     }
 
+    public function superAdmin(): static
+    {
+        return $this->state(['role' => UserRole::SuperAdmin]);
+    }
+
     public function admin(): static
     {
         return $this->state(['role' => UserRole::Admin]);
+    }
+
+    public function pic(): static
+    {
+        return $this->state(['role' => UserRole::Pic]);
     }
 
     public function coordinator(): static

@@ -28,6 +28,10 @@
             {{ now()->translatedFormat('d M Y') }}
         </span>
 
+        <button type="button" class="md-icon-btn d-none" id="pwa-install" aria-label="Instal aplikasi" title="Instal aplikasi">
+            <i class="fas fa-download"></i>
+        </button>
+
         <a href="{{ route('guide.index') }}" class="md-icon-btn" aria-label="Panduan penggunaan" title="Panduan penggunaan">
             <i class="far fa-question-circle"></i>
         </a>

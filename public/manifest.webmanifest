@@ -1,0 +1,44 @@
+{
+    "name": "WedFlow CRM — Vivace Wedding Planner",
+    "short_name": "WedFlow",
+    "description": "CRM Wedding Organizer untuk monitoring klien, agenda Kanban, keuangan, dan presentasi bisnis.",
+    "id": "/",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+    "orientation": "any",
+    "background_color": "#f7f8fa",
+    "theme_color": "#2563eb",
+    "lang": "id",
+    "dir": "ltr",
+    "categories": ["business", "productivity"],
+    "icons": [
+        {
+            "src": "/icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "/icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Klien",
+            "short_name": "Klien",
+            "url": "/clients",
+            "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+        },
+        {
+            "name": "Presentasi",
+            "short_name": "Presentasi",
+            "url": "/dashboard/presentasi",
+            "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+        }
+    ]
+}

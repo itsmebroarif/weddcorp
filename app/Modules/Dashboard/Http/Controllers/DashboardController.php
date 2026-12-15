@@ -6,6 +6,7 @@ use App\Core\Http\Controllers\Controller;
 use App\Core\Support\Rupiah;
 use App\Modules\Dashboard\Services\BusinessMetrics;
 use App\Modules\Notifications\Services\NotificationService;
+use App\Modules\Settings\Services\SettingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
@@ -36,6 +37,7 @@ class DashboardController extends Controller
     public function __construct(
         private readonly NotificationService $notifications,
         private readonly BusinessMetrics $metrics,
+        private readonly SettingService $settings,
     ) {}
 
     public function index(): View
@@ -106,6 +108,9 @@ class DashboardController extends Controller
             'topPackages' => $this->metrics->topPackages(4),
             'upcomingWeddings' => $this->metrics->upcomingWeddings(30, 4),
             'generatedAt' => now(),
+            'companyName' => (string) ($this->settings->get('company_name') ?: config('app.name', 'WedFlow CRM')),
+            'companyPhone' => (string) ($this->settings->get('company_phone') ?? ''),
+            'companyLogo' => (string) ($this->settings->get('company_logo') ?? ''),
         ]);
     }
 

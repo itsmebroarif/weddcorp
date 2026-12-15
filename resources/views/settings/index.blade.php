@@ -6,10 +6,10 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
             <h1 class="h3 mb-1 text-gray-800">Pengaturan</h1>
-            <small class="text-muted">Identitas perusahaan, integrasi, dan keamanan webhook</small>
+            <small class="text-muted">Identitas perusahaan, integrasi API, dan hak akses</small>
         </div>
         <div>
-            @can('settings.manage')
+            @can('webhook_tester')
                 <a href="{{ route('leads.tester.show') }}" class="btn btn-outline-secondary">
                     <i class="fas fa-flask mr-1"></i> Webhook Tester
                 </a>
@@ -17,17 +17,9 @@
         </div>
     </div>
 
-    <ul class="nav nav-tabs" role="tablist">
-        @foreach (['company' => 'Perusahaan', 'whatsapp' => 'WhatsApp Gateway', 'google_calendar' => 'Google Calendar', 'webhook' => 'API & Webhook', 'appearance' => 'Tampilan'] as $group => $label)
-            <li class="nav-item">
-                <a class="nav-link {{ $loop->first ? 'active' : '' }}" data-toggle="tab" href="#group-{{ $group }}">
-                    {{ $label }}
-                </a>
-            </li>
-        @endforeach
-    </ul>
+    @include('settings.partials.tabs', ['active' => 'company', 'onSettingsPage' => true])
 
-    <form action="{{ route('settings.update') }}" method="POST" class="tab-content pt-3">
+    <form action="{{ route('settings.update') }}" method="POST" class="tab-content pt-3" id="settings-form">
         @csrf
         @method('PUT')
 
@@ -82,9 +74,10 @@
             </div>
         </div>
 
-        {{-- WHATSAPP --}}
-        <div class="tab-pane fade" id="group-whatsapp">
-            <div class="card card-body">
+        {{-- API CONNECT: WhatsApp Gateway + API & Webhook --}}
+        <div class="tab-pane fade" id="group-api_connect">
+            <div class="card card-body mb-3">
+                <h6 class="text-muted border-bottom pb-1 mb-3"><i class="fab fa-whatsapp mr-1"></i> WhatsApp Gateway</h6>
                 <div class="form-group">
                     <label>
                         <input type="checkbox" name="whatsapp[wa_enabled]" value="1"
@@ -119,32 +112,9 @@
                     </button>
                 @endcan
             </div>
-        </div>
 
-        {{-- GOOGLE CALENDAR --}}
-        <div class="tab-pane fade" id="group-google_calendar">
             <div class="card card-body">
-                <div class="form-group">
-                    <label for="gcal_calendar_id">Calendar ID</label>
-                    <input type="text" id="gcal_calendar_id" name="google_calendar[gcal_calendar_id]" class="form-control"
-                           placeholder="xxxxx@group.calendar.google.com"
-                           value="{{ old('google_calendar.gcal_calendar_id', $settings['google_calendar']['gcal_calendar_id']['value'] ?? '') }}">
-                </div>
-                <div class="form-group">
-                    <label for="gcal_service_account_json">JSON Service Account</label>
-                    <textarea id="gcal_service_account_json" name="google_calendar[gcal_service_account_json]" rows="6" class="form-control font-monospace"
-                              placeholder='{"type":"service_account", ...}'>{{ old('google_calendar.gcal_service_account_json', ! empty($settings['google_calendar']['gcal_service_account_json']['has_value']) ? '•••••••• (terenkripsi — isi ulang untuk mengganti)' : '') }}</textarea>
-                    <small class="text-muted">
-                        Disimpan terenkripsi. Bila dependency <code>google/apiclient</code> belum aktif,
-                        sistem otomatis memakai link "Add to Google Calendar" (prd.md M1-07).
-                    </small>
-                </div>
-            </div>
-        </div>
-
-        {{-- WEBHOOK --}}
-        <div class="tab-pane fade" id="group-webhook">
-            <div class="card card-body">
+                <h6 class="text-muted border-bottom pb-1 mb-3"><i class="fas fa-plug mr-1"></i> API &amp; Webhook</h6>
                 <div class="form-group">
                     <label>API Key Webhook</label>
                     <div class="input-group">
@@ -160,13 +130,9 @@
                 </div>
 
                 @can('settings.manage')
-                    <form action="{{ route('settings.api-key.rotate') }}" method="POST" class="d-inline"
-                          data-confirm="Rotasi API key? Key lama tidak akan berlaku lagi.">
-                        @csrf
-                        <button type="submit" class="btn btn-warning">
-                            <i class="fas fa-sync-alt mr-1"></i> Rotasi API Key
-                        </button>
-                    </form>
+                    <button type="submit" form="rotate-api-key-form" class="btn btn-warning">
+                        <i class="fas fa-sync-alt mr-1"></i> Rotasi API Key
+                    </button>
                 @endcan
 
                 <hr>
@@ -187,6 +153,27 @@ X-CRM-API-KEY: &lt;api-key-anda&gt;
                 <small class="text-muted d-block mt-2">
                     Rate limit: 30 request/menit/IP. Duplikat (phone + wedding_date) dalam 10 menit diabaikan.
                 </small>
+            </div>
+        </div>
+
+        {{-- GOOGLE CALENDAR --}}
+        <div class="tab-pane fade" id="group-google_calendar">
+            <div class="card card-body">
+                <div class="form-group">
+                    <label for="gcal_calendar_id">Calendar ID</label>
+                    <input type="text" id="gcal_calendar_id" name="google_calendar[gcal_calendar_id]" class="form-control"
+                           placeholder="xxxxx@group.calendar.google.com"
+                           value="{{ old('google_calendar.gcal_calendar_id', $settings['google_calendar']['gcal_calendar_id']['value'] ?? '') }}">
+                </div>
+                <div class="form-group">
+                    <label for="gcal_service_account_json">JSON Service Account</label>
+                    <textarea id="gcal_service_account_json" name="google_calendar[gcal_service_account_json]" rows="6" class="form-control font-monospace"
+                              placeholder='{"type":"service_account", ...}'>{{ old('google_calendar.gcal_service_account_json', ! empty($settings['google_calendar']['gcal_service_account_json']['has_value']) ? '•••••••• (terenkripsi — isi ulang untuk mengganti)' : '') }}</textarea>
+                    <small class="text-muted">
+                        Disimpan terenkripsi. Bila dependency <code>google/apiclient</code> belum aktif,
+                        sistem otomatis memakai link "Add to Google Calendar" (prd.md M1-07).
+                    </small>
+                </div>
             </div>
         </div>
 
@@ -223,6 +210,42 @@ X-CRM-API-KEY: &lt;api-key-anda&gt;
             </div>
         </div>
 
+        {{-- RESET DATA --}}
+        @if (auth()->user()?->isSuperAdmin())
+            <div class="tab-pane fade" id="group-reset">
+                <div class="card card-body border-danger">
+                    <h6 class="text-danger border-bottom border-danger pb-1 mb-3">
+                        <i class="fas fa-exclamation-triangle mr-1"></i> Zona Berbahaya
+                    </h6>
+                    <p class="mb-2">
+                        Gunakan ini sebelum presentasi atau saat ingin memulai dari data kosong.
+                        Seluruh data transaksi demo akan dihapus permanen dan tidak dapat dikembalikan.
+                    </p>
+                    <div class="row small text-muted mb-3">
+                        <div class="col-md-6">
+                            <h6 class="text-dark">Akan dihapus</h6>
+                            <ul class="mb-0 pl-3">
+                                <li>Klien &amp; pipeline, paket, vendor, meeting, rundown, agenda, tamu</li>
+                                <li>Pembayaran, termin, pengeluaran, dokumen, spreadsheet</li>
+                                <li>Notifikasi, event webhook, log audit, dan nomor urut surat</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-dark">Tetap tersimpan</h6>
+                            <ul class="mb-0 pl-3">
+                                <li>Akun pengguna &amp; hak akses (tbl_role)</li>
+                                <li>Pengaturan perusahaan, API, dan tampilan</li>
+                                <li>Template surat &amp; template pesan</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <button type="submit" form="reset-data-form" class="btn btn-danger">
+                        <i class="fas fa-trash-alt mr-1"></i> Reset Data Transaksi
+                    </button>
+                </div>
+            </div>
+        @endif
+
         <div class="mt-3">
             @can('settings.manage')
                 <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Simpan Pengaturan</button>
@@ -230,11 +253,39 @@ X-CRM-API-KEY: &lt;api-key-anda&gt;
             <a href="{{ route('dashboard.index') }}" class="btn btn-outline-secondary">Kembali</a>
         </div>
     </form>
+
+    {{-- Form terpisah agar tidak bersarang di form pengaturan --}}
+    @can('settings.manage')
+        <form action="{{ route('settings.api-key.rotate') }}" method="POST" id="rotate-api-key-form"
+              data-confirm="Rotasi API key? Key lama tidak akan berlaku lagi.">
+            @csrf
+        </form>
+    @endcan
+
+    {{-- Form terpisah agar tidak bersarang di form pengaturan --}}
+    @if (auth()->user()?->isSuperAdmin())
+        <form action="{{ route('settings.reset-data') }}" method="POST" id="reset-data-form"
+              data-confirm="Reset data? Seluruh data transaksi akan dihapus permanen. Akun, hak akses, pengaturan, dan template tetap tersimpan.">
+            @csrf
+        </form>
+    @endif
 @endsection
 
 @push('scripts')
 <script>
 (function () {
+    function activateFromHash() {
+        const hash = window.location.hash;
+        if (!hash) return;
+        const link = document.querySelector('a[data-toggle="tab"][href="' + hash + '"]');
+        if (link && window.jQuery) {
+            window.jQuery(link).tab('show');
+        }
+    }
+
+    activateFromHash();
+    document.addEventListener('turbo:load', activateFromHash);
+
     const copyBtn = document.getElementById('btn-copy-key');
     if (copyBtn) {
         copyBtn.addEventListener('click', () => {

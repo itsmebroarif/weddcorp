@@ -4,7 +4,6 @@ namespace App\Modules\Auth\Models;
 
 use App\Core\Enums\UserRole;
 use App\Core\Traits\Auditable;
-use App\Modules\Auth\Models\Role;
 use App\Modules\Clients\Models\Client;
 use App\Modules\Payments\Models\Payment;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -31,6 +30,7 @@ class User extends Authenticatable
         'phone',
         'password',
         'role',
+        'is_active',
         'avatar',
         'last_login_at',
     ];

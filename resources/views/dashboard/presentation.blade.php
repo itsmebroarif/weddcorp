@@ -79,6 +79,10 @@
             border-radius: 50%; border: 70px solid rgba(255, 255, 255, .05);
         }
         .deck-brand { display: inline-flex; align-items: center; gap: .6rem; font-weight: 800; letter-spacing: -.01em; margin-bottom: clamp(24px, 5vw, 52px); font-size: .95rem; }
+        .deck-cover-logo { width: 34px; height: 34px; border-radius: 9px; object-fit: contain; background: #fff; padding: 3px; }
+        .deck-progress { position: fixed; top: 58px; left: 0; right: 0; height: 3px; background: transparent; z-index: 49; }
+        .deck-progress span { display: block; height: 100%; width: 12.5%; background: var(--crm-accent); transition: width .25s ease; }
+        .deck-print-footer { display: none; }
         .slide--cover .md-logo { background: #ffffff; color: var(--crm-accent); }
         .cover-eyebrow { font-size: .7rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, .62); }
         .slide--cover h1 { font-size: clamp(2rem, 4.6vw, 3.9rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.02; margin: .55rem 0 .9rem; max-width: 16ch; color: #fff; }
@@ -154,6 +158,7 @@
         .deck-hint { position: fixed; right: 18px; bottom: 20px; font-size: .68rem; font-weight: 600; color: #98a2b3; z-index: 40; }
 
         @media (max-width: 900px) {
+            .deck-progress { top: 58px; }
             .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .exec-grid, .chart-grid, .closing-grid { grid-template-columns: 1fr; }
             .exec-side { display: none; }
@@ -161,29 +166,34 @@
             .deck-hint { display: none; }
         }
         @media (max-width: 600px) {
-            body.deck-body { padding: 70px 8px 66px; }
-            .deck-stage { height: calc(100vh - 150px); min-height: 500px; }
-            .slide { border-radius: 18px; }
+            body.deck-body { padding: 76px 8px 74px; }
+            .deck-stage { height: calc(100dvh - 160px); min-height: 460px; }
+            .slide { border-radius: 18px; overflow-y: auto; }
+            .deck-toolbar { height: auto; min-height: 58px; flex-wrap: wrap; padding: 6px 10px; row-gap: 4px; }
+            .deck-progress { top: auto; bottom: 64px; }
+            .deck-control { width: 42px; height: 42px; }
+            .cover-meta { gap: 14px; }
             .metric-card small { display: none; }
             .source-grid, .package-grid { grid-template-columns: 1fr; }
             .agenda-row:nth-child(n+4) { display: none; }
         }
 
-        @page { size: A4 landscape; margin: 0; }
+        @page { size: A4 landscape; margin: 8mm; }
         @media print {
             body.deck-body { padding: 0 !important; background: #fff !important; display: block; }
-            .deck-toolbar, .deck-dots, .deck-hint { display: none !important; }
-            .deck-stage { width: 100%; height: auto; min-height: 0; }
+            .deck-toolbar, .deck-dots, .deck-hint, .deck-progress { display: none !important; }
+            .deck-stage { width: 100%; height: auto !important; min-height: 0 !important; }
             .slide {
                 display: flex !important;
                 position: relative;
                 inset: auto;
                 width: 100%;
-                height: 205mm;
+                height: 188mm;
                 border-radius: 0;
                 box-shadow: none;
                 page-break-after: always;
                 break-after: page;
+                overflow: hidden !important;
                 animation: none;
                 visibility: visible !important;
                 opacity: 1 !important;
@@ -191,7 +201,12 @@
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
             }
-            .slide:last-child { page-break-after: auto; }
+            .slide:last-child { page-break-after: auto; break-after: auto; }
+            .deck-print-footer {
+                display: flex; justify-content: space-between; gap: 1rem;
+                position: fixed; left: 8mm; right: 8mm; bottom: 2mm;
+                font-size: 8pt; color: #6b7280;
+            }
         }
         @media (prefers-reduced-motion: reduce) {
             .slide { animation: none; }
@@ -223,15 +238,27 @@
         <button type="button" class="deck-control" data-deck-prev aria-label="Slide sebelumnya"><i class="fas fa-chevron-left"></i></button>
         <button type="button" class="deck-control" data-deck-next aria-label="Slide berikutnya"><i class="fas fa-chevron-right"></i></button>
         <button type="button" class="deck-control d-none d-md-inline-flex" data-deck-fullscreen aria-label="Layar penuh"><i class="fas fa-expand"></i></button>
-        <button type="button" class="deck-control" data-print aria-label="Cetak presentasi"><i class="fas fa-print"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-primary d-none d-md-inline-flex" data-print aria-label="Unduh PDF">
+            <i class="fas fa-file-pdf mr-1"></i> Unduh PDF
+        </button>
+        <button type="button" class="deck-control d-md-none" data-print aria-label="Unduh PDF"><i class="fas fa-file-pdf"></i></button>
     </div>
 </div>
+
+<div class="deck-progress no-print" aria-hidden="true"><span id="deck-progress-bar"></span></div>
 
 <main class="deck-stage" id="deck-stage">
     {{-- 01 · Cover --}}
     <section class="slide slide--cover is-active" data-slide>
         <span class="cover-badge">Internal · {{ $generatedAt->isoFormat('MMMM Y') }}</span>
-        <div class="deck-brand"><span class="md-logo">W</span> WedFlow CRM</div>
+        <div class="deck-brand">
+            @if ($companyLogo !== '')
+                <img src="{{ $companyLogo }}" alt="" class="deck-cover-logo">
+            @else
+                <span class="md-logo">W</span>
+            @endif
+            {{ $companyName }}
+        </div>
         <span class="cover-eyebrow">Presentasi Perkembangan Bisnis</span>
         <h1>Perjalanan bisnis wedding organizer Anda.</h1>
         <p class="cover-sub">
@@ -251,6 +278,12 @@
                 <span>Disiapkan oleh</span>
                 <strong>{{ auth()->user()?->name }}</strong>
             </div>
+            @if ($companyPhone !== '')
+                <div>
+                    <span>Kontak</span>
+                    <strong>{{ $companyPhone }}</strong>
+                </div>
+            @endif
         </div>
     </section>
 
@@ -516,6 +549,11 @@
     </section>
 </main>
 
+<div class="deck-print-footer">
+    <span>{{ $companyName }}@if ($companyPhone !== '') · {{ $companyPhone }}@endif</span>
+    <span>Dicetak {{ $generatedAt->isoFormat('D MMM Y HH:mm') }} — WedFlow CRM</span>
+</div>
+
 <nav class="deck-dots no-print" aria-label="Navigasi slide">
     @for ($i = 0; $i < $slideCount; $i++)
         <button type="button" class="deck-dot {{ $i === 0 ? 'is-active' : '' }}" data-deck-goto="{{ $i }}" aria-label="Slide {{ $i + 1 }}"></button>
@@ -531,6 +569,7 @@
         var slides = Array.prototype.slice.call(document.querySelectorAll('[data-slide]'));
         var dots = Array.prototype.slice.call(document.querySelectorAll('[data-deck-goto]'));
         var counter = document.getElementById('deck-counter');
+        var progressBar = document.getElementById('deck-progress-bar');
         var current = 0;
         var chart = null;
 
@@ -549,6 +588,9 @@
 
             if (counter) {
                 counter.textContent = (current + 1) + ' / ' + slides.length;
+            }
+            if (progressBar) {
+                progressBar.style.width = ((current + 1) / slides.length * 100) + '%';
             }
 
             if (current === 2) {
@@ -653,6 +695,8 @@
                 show(slides.length - 1);
             }
         });
+
+        window.addEventListener('beforeprint', buildChart);
 
         show(0);
         buildChart();

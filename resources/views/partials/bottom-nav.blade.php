@@ -3,6 +3,7 @@
     $isClients = request()->routeIs('clients.*');
     $isPresentation = request()->routeIs('dashboard.presentation', 'dashboard.report');
     $isGuide = request()->routeIs('guide.*');
+    $isSettings = request()->routeIs('settings.*');
 @endphp
 
 {{-- Navigasi bawah ala aplikasi Android (tampil di layar kecil) --}}
@@ -23,6 +24,13 @@
         <i class="fas fa-chalkboard-teacher"></i>
         <span>Presentasi</span>
     </a>
+
+    @can('settings.manage')
+        <a href="{{ route('settings.index') }}" class="bottom-nav__item {{ $isSettings ? 'active' : '' }}">
+            <i class="fas fa-cog"></i>
+            <span>Pengaturan</span>
+        </a>
+    @endcan
 
     <a href="{{ route('guide.index') }}" class="bottom-nav__item {{ $isGuide ? 'active' : '' }}">
         <i class="fas fa-life-ring"></i>

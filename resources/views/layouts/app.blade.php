@@ -4,7 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="WedFlow">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="apple-touch-icon" href="{{ asset('icons/icon-192.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('icons/icon-192.png') }}">
     <title>@yield('title', 'Dashboard') — {{ config('app.name', 'WedFlow CRM') }}</title>
 
     {{-- AdminLTE 3 lokal (prd.md M0-02) --}}
@@ -228,9 +234,10 @@
         .main-sidebar[class*="sidebar-dark"] .md-sidebar-foot .md-user-chip__role { color: #8b96a9; }
         .main-sidebar[class*="sidebar-dark"] .md-version { color: #6d788c; }
 
-        /* Drawer ringkas: AdminLTE melebarkan brand saat hover — kita kunci lebarnya */
-        .sidebar-collapse .main-sidebar .brand-link,
-        .sidebar-collapse .main-sidebar:hover .brand-link { width: 100%; }
+        /* Drawer ringkas: kunci lebar brand agar tidak melebar saat di-hover.
+           Spesifikator ini menyamai aturan layout-fixed AdminLTE supaya menang. */
+        .sidebar-mini.sidebar-collapse.layout-fixed .main-sidebar .brand-link,
+        .sidebar-mini.sidebar-collapse.layout-fixed .main-sidebar:hover .brand-link { width: 100%; }
         @media (min-width: 768px) {
             body.sidebar-collapse:not(.sidebar-mini-md):not(.sidebar-mini-xs) .main-sidebar .sidebar { padding: 8px 6px 0; }
             body.sidebar-collapse:not(.sidebar-mini-md):not(.sidebar-mini-xs) .main-sidebar .md-nav-label,
@@ -244,6 +251,27 @@
             body.sidebar-collapse:not(.sidebar-mini-md):not(.sidebar-mini-xs) .main-sidebar .nav-sidebar .nav-link {
                 justify-content: center;
                 padding: .4rem;
+            }
+            /* Saat ringkas, hover hanya menyorot ikon — bukan seluruh baris */
+            body.sidebar-collapse:not(.sidebar-mini-md):not(.sidebar-mini-xs) .main-sidebar .nav-sidebar .nav-link:not(.active):hover,
+            body.sidebar-collapse:not(.sidebar-mini-md):not(.sidebar-mini-xs) .main-sidebar .nav-sidebar .nav-link:not(.active):active {
+                background: transparent;
+                color: var(--md-on-surface-variant);
+            }
+            body.sidebar-collapse:not(.sidebar-mini-md):not(.sidebar-mini-xs) .main-sidebar .nav-sidebar .nav-link:not(.active):hover .nav-icon,
+            body.sidebar-collapse:not(.sidebar-mini-md):not(.sidebar-mini-xs) .main-sidebar .nav-sidebar .nav-link:not(.active):focus-visible .nav-icon {
+                background: var(--md-surface-container-high);
+                color: var(--md-on-surface);
+            }
+            body.sidebar-collapse:not(.sidebar-mini-md):not(.sidebar-mini-xs) .main-sidebar[class*="sidebar-dark"] .nav-sidebar .nav-link:not(.active):hover,
+            body.sidebar-collapse:not(.sidebar-mini-md):not(.sidebar-mini-xs) .main-sidebar[class*="sidebar-dark"] .nav-sidebar .nav-link:not(.active):active {
+                background: transparent;
+                color: #c2cbda;
+            }
+            body.sidebar-collapse:not(.sidebar-mini-md):not(.sidebar-mini-xs) .main-sidebar[class*="sidebar-dark"] .nav-sidebar .nav-link:not(.active):hover .nav-icon,
+            body.sidebar-collapse:not(.sidebar-mini-md):not(.sidebar-mini-xs) .main-sidebar[class*="sidebar-dark"] .nav-sidebar .nav-link:not(.active):focus-visible .nav-icon {
+                background: rgba(255, 255, 255, .14);
+                color: #fff;
             }
             body.sidebar-collapse:not(.sidebar-mini-md):not(.sidebar-mini-xs) .main-sidebar .brand-link { justify-content: center; padding: 0; }
         }
@@ -420,6 +448,26 @@
             .bottom-nav__item i { font-size: 1.05rem; }
             .bottom-nav__item:hover { text-decoration: none; color: var(--md-on-surface); background: var(--md-surface-container-low); }
             .bottom-nav__item.active { color: var(--md-on-primary-container); background: var(--md-primary-container); }
+        }
+
+        /* -------------------------------------------- Responsif tablet & ponsel */
+        @media (min-width: 768px) and (max-width: 1199.98px) {
+            .main-sidebar { width: 218px; }
+            .app-main { padding: 18px 16px 16px; }
+        }
+        @media (max-width: 991.98px) {
+            .md-appbar__crumb { display: none !important; }
+        }
+        @media (max-width: 767.98px) {
+            .nav-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+            .nav-tabs .nav-link { white-space: nowrap; padding: .65rem .85rem; }
+            .btn, .form-control, .select2-selection { min-height: 42px; }
+            .btn-sm { min-height: 36px; }
+            .form-row > [class*="col-"] { padding-bottom: .35rem; }
+            .card-body { padding: .9rem; }
+            .table { font-size: .78rem; }
+            .table td, .table th { padding: .5rem .45rem; }
+            .md-page-header__actions { width: 100%; }
         }
 
         @media print {
@@ -613,6 +661,39 @@
 
         showFlashMessages();
         document.addEventListener('turbo:load', showFlashMessages);
+    })();
+
+    /* ---- PWA: service worker & tombol instal ---- */
+    (function () {
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('{{ asset('sw.js') }}').catch(function () {});
+            });
+        }
+
+        var deferredPrompt = null;
+        var installBtn = document.getElementById('pwa-install');
+
+        window.addEventListener('beforeinstallprompt', function (event) {
+            event.preventDefault();
+            deferredPrompt = event;
+            if (installBtn) {
+                installBtn.classList.remove('d-none');
+            }
+        });
+
+        if (installBtn) {
+            installBtn.addEventListener('click', function () {
+                if (!deferredPrompt) {
+                    return;
+                }
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(function () {
+                    deferredPrompt = null;
+                    installBtn.classList.add('d-none');
+                });
+            });
+        }
     })();
 </script>
 @stack('scripts')

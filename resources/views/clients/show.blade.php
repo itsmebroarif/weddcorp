@@ -11,6 +11,9 @@
             <small class="text-muted ml-2">UUID: {{ $client->uuid }}</small>
         </div>
         <div>
+            <a href="{{ route('clients.agenda.index', $client) }}" class="btn btn-outline-info">
+                <i class="fas fa-columns mr-1"></i> Agenda Kanban
+            </a>
             <a href="{{ $client->portalUrl() }}" target="_blank" class="btn btn-outline-primary">
                 <i class="fas fa-external-link-alt mr-1"></i> Portal Klien
             </a>

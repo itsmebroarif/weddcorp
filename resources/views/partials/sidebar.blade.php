@@ -5,7 +5,8 @@
     $initial = $user ? mb_strtoupper(mb_substr($user->name, 0, 1)) : '?';
 @endphp
 
-<aside class="main-sidebar {{ $appearance->sidebarSkin() }}">
+{{-- sidebar-no-expand: AdminLTE tidak boleh membuka drawer saat di-hover --}}
+<aside class="main-sidebar sidebar-no-expand {{ $appearance->sidebarSkin() }}">
     <a href="{{ route('dashboard.index') }}" class="brand-link">
         <span class="md-brand-mark">W</span>
         <span class="md-brand-copy">
@@ -136,14 +137,14 @@
                     </li>
                 @endcan
 
-                @if ($user?->isAdmin())
+                @can('webhook_tester')
                     <li class="nav-item">
                         <a href="{{ route('leads.tester.show') }}" class="nav-link {{ request()->routeIs('leads.tester.*') ? 'active' : '' }}">
                             <span class="nav-icon"><i class="fas fa-flask"></i></span>
                             <p>Webhook Tester</p>
                         </a>
                     </li>
-                @endif
+                @endcan
             </ul>
 
             <div class="md-sidebar-help">

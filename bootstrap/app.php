@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\Http\Middleware\EnsureActiveAccount;
 use App\Core\Http\Middleware\EnsureRole;
 use App\Modules\Leads\Http\Middleware\EnsureWebhookApiKey;
 use Illuminate\Foundation\Application;
@@ -14,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->web(append: [EnsureActiveAccount::class]);
+
         $middleware->alias([
             'role' => EnsureRole::class,
             'webhook.apikey' => EnsureWebhookApiKey::class,

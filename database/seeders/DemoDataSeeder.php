@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Core\Enums\AgendaStatus;
 use App\Core\Enums\ClientPackageItemType;
 use App\Core\Enums\ClientStatus;
 use App\Core\Enums\DocumentStatus;
@@ -18,7 +19,9 @@ use App\Core\Enums\SettingType;
 use App\Core\Enums\UserRole;
 use App\Core\Enums\VendorAssignmentStatus;
 use App\Core\Enums\WebhookEventStatus;
+use App\Core\Support\HtmlSanitizer;
 use App\Modules\Auth\Models\User;
+use App\Modules\Clients\Models\AgendaItem;
 use App\Modules\Clients\Models\Client;
 use App\Modules\Clients\Models\ClientGuest;
 use App\Modules\Clients\Models\ClientPackageItem;
@@ -28,6 +31,7 @@ use App\Modules\Clients\Models\Meeting;
 use App\Modules\Clients\Models\Rundown;
 use App\Modules\Documents\Models\DocumentTemplate;
 use App\Modules\Documents\Models\GeneratedDocument;
+use App\Modules\Documents\Services\DocumentParserService;
 use App\Modules\Leads\Models\WebhookEvent;
 use App\Modules\Notifications\Models\MessageTemplate;
 use App\Modules\Notifications\Models\NotificationLog;
@@ -55,7 +59,11 @@ use Illuminate\Support\Str;
  */
 class DemoDataSeeder extends Seeder
 {
+    private User $superAdmin;
+
     private User $admin;
+
+    private User $pic;
 
     private User $coordinator;
 
@@ -68,10 +76,52 @@ class DemoDataSeeder extends Seeder
         $this->seedVendorsAndCatalog();
         $this->seedPackages();
         $this->seedClients();
+        $this->seedAgenda();
+    }
+
+    /**
+     * Kartu agenda awal untuk papan Kanban tiap project wedding.
+     */
+    private function seedAgenda(): void
+    {
+        $templates = [
+            ['Konsultasi awal & pengajuan paket', AgendaStatus::Completed, -20, 'Kantor Vivace Jakarta'],
+            ['Survey venue dan ukur lokasi', AgendaStatus::InProgress, -7, 'Gedung Sasana Kriya TMII'],
+            ['Finalisasi dekorasi & katalog', AgendaStatus::InProgress, 3, 'Online Meeting'],
+            ['Teknis rundown dengan vendor', AgendaStatus::Registered, 14, 'Lokasi Acara'],
+            ['Serah terima dokumen acara', AgendaStatus::Registered, 30, 'Kantor Vivace Jakarta'],
+        ];
+
+        foreach (Client::all() as $client) {
+            foreach ($templates as $index => [$title, $status, $offsetDay, $location]) {
+                AgendaItem::firstOrCreate(
+                    ['client_id' => $client->id, 'title' => $title],
+                    [
+                        'description' => 'Agenda otomatis untuk monitoring project '.$client->fullName().'.',
+                        'scheduled_at' => now()->addDays($offsetDay)->setTime(10, 0),
+                        'location' => $location,
+                        'assigned_to' => $client->assigned_to,
+                        'status' => $status,
+                        'sort_order' => $index + 1,
+                    ],
+                );
+            }
+        }
     }
 
     private function seedUsers(): void
     {
+        $this->superAdmin = User::firstOrCreate(
+            ['email' => 'superadmin@wedflow.test'],
+            [
+                'name' => 'Vivace Super Admin',
+                'phone' => '6285810712597',
+                'password' => Hash::make('password'),
+                'role' => UserRole::SuperAdmin,
+                'last_login_at' => now(),
+            ],
+        );
+
         $this->admin = User::firstOrCreate(
             ['email' => 'admin@wedflow.test'],
             [
@@ -80,6 +130,16 @@ class DemoDataSeeder extends Seeder
                 'password' => Hash::make('password'),
                 'role' => UserRole::Admin,
                 'last_login_at' => now(),
+            ],
+        );
+
+        $this->pic = User::firstOrCreate(
+            ['email' => 'pic@wedflow.test'],
+            [
+                'name' => 'Rani PIC',
+                'phone' => '6281286857772',
+                'password' => Hash::make('password'),
+                'role' => UserRole::Pic,
             ],
         );
 
@@ -108,10 +168,10 @@ class DemoDataSeeder extends Seeder
     {
         $settings = [
             ['group' => 'webhook', 'key' => 'webhook_api_key', 'value' => Crypt::encryptString('wf_live_demo_9f4c2b7a1e8d'), 'type' => SettingType::Encrypted, 'description' => 'API key untuk webhook landing page'],
-            ['group' => 'company', 'key' => 'company_name', 'value' => 'WedFlow Wedding Organizer', 'type' => SettingType::String, 'description' => null],
-            ['group' => 'company', 'key' => 'company_address', 'value' => 'Jl. Bahagia No. 42, Jakarta Selatan', 'type' => SettingType::String, 'description' => null],
-            ['group' => 'company', 'key' => 'company_phone', 'value' => '6281200001111', 'type' => SettingType::String, 'description' => null],
-            ['group' => 'company', 'key' => 'company_email', 'value' => 'hello@wedflow.test', 'type' => SettingType::String, 'description' => null],
+            ['group' => 'company', 'key' => 'company_name', 'value' => 'Vivace Wedding Planner', 'type' => SettingType::String, 'description' => null],
+            ['group' => 'company', 'key' => 'company_address', 'value' => 'Jl. Krendang Raya No.58, RT.10/RW.1, Krendang, Tambora, Jakarta Barat, DKI Jakarta 11260', 'type' => SettingType::String, 'description' => null],
+            ['group' => 'company', 'key' => 'company_phone', 'value' => '6285810712597', 'type' => SettingType::String, 'description' => 'WhatsApp Vivace Jakarta 1'],
+            ['group' => 'company', 'key' => 'company_email', 'value' => '', 'type' => SettingType::String, 'description' => null],
             ['group' => 'company', 'key' => 'company_bank_name', 'value' => 'BCA', 'type' => SettingType::String, 'description' => null],
             ['group' => 'company', 'key' => 'company_bank_account', 'value' => '1234567890', 'type' => SettingType::String, 'description' => null],
             ['group' => 'company', 'key' => 'company_bank_holder', 'value' => 'PT WedFlow Indonesia', 'type' => SettingType::String, 'description' => null],
@@ -124,7 +184,7 @@ class DemoDataSeeder extends Seeder
         ];
 
         foreach ($settings as $setting) {
-            Setting::firstOrCreate(['key' => $setting['key']], $setting + ['updated_by' => $this->admin->id]);
+            Setting::updateOrCreate(['key' => $setting['key']], $setting + ['updated_by' => $this->admin->id]);
         }
 
         $templates = [
@@ -143,17 +203,56 @@ class DemoDataSeeder extends Seeder
 
         $documentTemplates = [
             ['name' => 'Quotation / Penawaran', 'slug' => 'quotation-penawaran', 'type' => DocumentType::Quotation, 'prefix' => 'QT-WO',
-                'body' => '<h2>QUOTATION</h2><p>Nomor: {{nomor_surat}} — {{tanggal_surat}}</p><p>Yth. {{nama_pria}} &amp; {{nama_wanita}},</p><p>Kami mengajukan penawaran paket <strong>{{nama_paket}}</strong> untuk pernikahan pada {{tanggal_nikah}} di {{lokasi_venue}}.</p>{{daftar_item_paket}}<p>Total: {{total_biaya}} ({{terbilang_biaya}})</p>{{tabel_termin_pembayaran}}'],
+                'body' => '<div class="doc-title">QUOTATION</div>'
+                    .'<p class="doc-subtitle">Penawaran paket layanan pernikahan</p>'
+                    .'<div class="doc-number"><span>Nomor: <strong>{{nomor_surat}}</strong></span><span>{{tanggal_surat}}</span></div>'
+                    .'<p class="doc-salutation">Yth. {{nama_pria}} &amp; {{nama_wanita}},</p>'
+                    .'<p>Dengan hormat, kami mengajukan penawaran paket <strong>{{nama_paket}}</strong> untuk acara pernikahan pada <strong>{{tanggal_nikah}}</strong> di {{lokasi_venue}}.</p>'
+                    .'<p>Berikut rincian item dan estimasi biaya yang kami tawarkan:</p>'
+                    .'{{daftar_item_paket}}'
+                    .'<div class="doc-total"><span>Total keseluruhan</span><strong>{{total_biaya}}</strong></div>'
+                    .'<p><em>Terbilang: {{terbilang_biaya}}</em></p>'
+                    .'<p>Demikian penawaran ini kami sampaikan. Kami siap mendiskusikan penyesuaian lebih lanjut sesuai kebutuhan Anda.</p>'
+                    .'<div class="doc-sign"><div class="doc-sign__block"><div>Hormat kami,</div><div class="doc-sign__space"></div>'
+                    .'<div class="doc-sign__name">{{company_name}}</div></div></div>'],
             ['name' => 'SPK (Surat Perintah Kerja)', 'slug' => 'spk-surat-perintah-kerja', 'type' => DocumentType::Spk, 'prefix' => 'SPK-WO',
-                'body' => '<h2>SURAT PERINTAH KERJA</h2><p>Nomor: {{nomor_surat}} — {{tanggal_surat}}</p><p>Dengan ini memerintahkan pelaksanaan pernikahan {{nama_pria}} &amp; {{nama_wanita}} pada {{tanggal_nikah}} di {{lokasi_venue}} dengan rincian: {{nama_paket}} — {{total_biaya}} ({{terbilang_biaya}}).</p>{{daftar_item_paket}}'],
+                'body' => '<div class="doc-title">SURAT PERINTAH KERJA</div>'
+                    .'<p class="doc-subtitle">Penugasan pelaksanaan acara pernikahan</p>'
+                    .'<div class="doc-number"><span>Nomor: <strong>{{nomor_surat}}</strong></span><span>{{tanggal_surat}}</span></div>'
+                    .'<p class="doc-salutation">Yth. Tim Operasional,</p>'
+                    .'<p>Dengan ini kami perintahkan pelaksanaan acara pernikahan <strong>{{nama_pria}} &amp; {{nama_wanita}}</strong> pada <strong>{{tanggal_nikah}}</strong> di {{lokasi_venue}}.</p>'
+                    .'<p>Paket yang dikerjakan: <strong>{{nama_paket}}</strong>. Nilai kontrak: <strong>{{total_biaya}}</strong> ({{terbilang_biaya}}).</p>'
+                    .'{{daftar_item_paket}}'
+                    .'<p>Apabila terdapat perubahan teknis, mohon koordinasi dengan PIC yang ditunjuk.</p>'
+                    .'<div class="doc-sign"><div class="doc-sign__block"><div>Hormat kami,</div><div class="doc-sign__space"></div>'
+                    .'<div class="doc-sign__name">{{company_name}}</div></div></div>'],
             ['name' => 'Invoice / Kuitansi', 'slug' => 'invoice-kuitansi', 'type' => DocumentType::Invoice, 'prefix' => 'INV-WO',
-                'body' => '<h2>INVOICE</h2><p>Nomor: {{nomor_surat}} — {{tanggal_surat}}</p><p>Kepada {{nama_pria}} &amp; {{nama_wanita}} ({{no_hp_klien}}).</p>{{tabel_termin_pembayaran}}<p>Total tagihan: {{total_biaya}} ({{terbilang_biaya}})</p>'],
+                'body' => '<div class="doc-title">INVOICE</div>'
+                    .'<p class="doc-subtitle">Tagihan pembayaran paket pernikahan</p>'
+                    .'<div class="doc-number"><span>Nomor: <strong>{{nomor_surat}}</strong></span><span>{{tanggal_surat}}</span></div>'
+                    .'<p class="doc-salutation">Yth. {{nama_pria}} &amp; {{nama_wanita}},</p>'
+                    .'<p>Tagihan atas paket <strong>{{nama_paket}}</strong> untuk acara pada {{tanggal_nikah}} di {{lokasi_venue}}.</p>'
+                    .'{{tabel_termin_pembayaran}}'
+                    .'<div class="doc-total"><span>Total tagihan</span><strong>{{total_biaya}}</strong></div>'
+                    .'<p><em>Terbilang: {{terbilang_biaya}}</em></p>'
+                    .'<p>Mohon pembayaran dilakukan sesuai jadwal termin di atas. Hubungi {{company_phone}} untuk konfirmasi.</p>'
+                    .'<div class="doc-sign"><div class="doc-sign__block"><div>Hormat kami,</div><div class="doc-sign__space"></div>'
+                    .'<div class="doc-sign__name">{{company_name}}</div></div></div>'],
             ['name' => 'Surat Tugas Vendor', 'slug' => 'surat-tugas-vendor', 'type' => DocumentType::VendorAssignment, 'prefix' => 'TGS-WO',
-                'body' => '<h2>SURAT TUGAS</h2><p>Nomor: {{nomor_surat}} — {{tanggal_surat}}</p><p>Penugasan untuk acara {{nama_pria}} &amp; {{nama_wanita}} pada {{tanggal_nikah}} di {{lokasi_venue}}. Jumlah tamu: {{jumlah_tamu}}.</p>'],
+                'body' => '<div class="doc-title">SURAT TUGAS VENDOR</div>'
+                    .'<p class="doc-subtitle">Penugasan dukungan teknis acara</p>'
+                    .'<div class="doc-number"><span>Nomor: <strong>{{nomor_surat}}</strong></span><span>{{tanggal_surat}}</span></div>'
+                    .'<p class="doc-salutation">Yth. Vendor yang ditunjuk,</p>'
+                    .'<p>Dengan ini kami tugaskan vendor untuk mendukung pelaksanaan acara pernikahan <strong>{{nama_pria}} &amp; {{nama_wanita}}</strong> pada <strong>{{tanggal_nikah}}</strong> di {{lokasi_venue}}.</p>'
+                    .'<p>Jumlah tamu: <strong>{{jumlah_tamu}}</strong> orang. Rincian layanan tercantum di bawah ini.</p>'
+                    .'{{daftar_item_paket}}'
+                    .'<p>Mohon konfirmasi kesediaan dan koordinasi teknis dengan PIC kami.</p>'
+                    .'<div class="doc-sign"><div class="doc-sign__block"><div>Hormat kami,</div><div class="doc-sign__space"></div>'
+                    .'<div class="doc-sign__name">{{company_name}}</div></div></div>'],
         ];
 
         foreach ($documentTemplates as $template) {
-            DocumentTemplate::firstOrCreate(
+            DocumentTemplate::updateOrCreate(
                 ['slug' => $template['slug']],
                 $template + [
                     'description' => 'Template bawaan WedFlow CRM',
@@ -257,28 +356,31 @@ class DemoDataSeeder extends Seeder
 
     private function seedPackages(): void
     {
+        // Katalog produk diambil dari https://vivace.id/ (nama & harga jual).
         $packages = [
-            ['name' => 'Silver Package', 'slug' => 'silver-package', 'items' => ['CAT-002', 'DOC-001', 'DEC-002', 'ENT-001'], 'markup' => 1.35],
-            ['name' => 'Gold Package', 'slug' => 'gold-package', 'items' => ['VEN-001', 'CAT-001', 'DOC-001', 'DEC-001', 'ENT-001', 'ATT-002'], 'markup' => 1.4],
-            ['name' => 'Platinum Package', 'slug' => 'platinum-package', 'items' => ['VEN-001', 'CAT-001', 'DOC-001', 'DOC-002', 'DEC-001', 'ENT-001', 'ENT-002', 'ATT-002', 'SOU-001'], 'markup' => 1.45],
-            ['name' => 'Deluxe Intimate', 'slug' => 'deluxe-intimate', 'items' => ['CAT-002', 'DOC-001', 'ENT-001', 'ATT-002'], 'markup' => 1.3],
+            ['name' => 'Half Day — Wedding Organizer', 'slug' => 'half-day-wedding-organizer', 'price' => 14_888_000, 'items' => ['ENT-001', 'DEC-002', 'LAIN-001'], 'description' => 'Paket Wedding Organizer setengah hari.'],
+            ['name' => 'Full Day — Wedding Organizer', 'slug' => 'full-day-wedding-organizer', 'price' => 29_888_000, 'items' => ['DOC-001', 'ENT-001', 'DEC-002', 'SOU-001', 'LAIN-001'], 'description' => 'Paket Wedding Organizer sehari penuh.'],
+            ['name' => '9 Months Journey — Wedding Planner', 'slug' => '9-months-journey-wedding-planner', 'price' => 43_888_000, 'items' => ['DOC-001', 'ENT-001', 'DEC-001', 'LAIN-001'], 'description' => 'Pendampingan perencanaan pernikahan selama 9 bulan.'],
+            ['name' => 'Majestic Love', 'slug' => 'majestic-love', 'price' => 169_888_000, 'items' => ['VEN-001', 'CAT-001', 'DOC-001', 'DEC-001', 'ENT-002', 'ATT-002', 'SOU-001'], 'description' => 'Paket pernikahan lengkap Majestic Love.'],
+            ['name' => 'Vivace Signature', 'slug' => 'vivace-signature', 'price' => 248_888_000, 'items' => ['VEN-001', 'CAT-001', 'DOC-001', 'DOC-002', 'DEC-001', 'ENT-002', 'ENT-003', 'ATT-001', 'ATT-002', 'SOU-001', 'TRA-001'], 'description' => 'Paket pernikahan signature Vivace.'],
+            ['name' => 'Dynasty — Sangjit Package', 'slug' => 'dynasty-sangjit-package', 'price' => 9_888_000, 'items' => ['DEC-002', 'LAIN-001'], 'description' => 'Paket Sangjit Dynasty.'],
+            ['name' => 'Heritage — Sangjit Package', 'slug' => 'heritage-sangjit-package', 'price' => 12_888_000, 'items' => ['DEC-002', 'LAIN-001', 'SOU-001', 'ENT-001'], 'description' => 'Paket Sangjit Heritage.'],
         ];
 
-        foreach ($packages as $index => $definition) {
+        foreach ($packages as $definition) {
             $package = Package::firstOrCreate(
                 ['slug' => $definition['slug']],
                 [
                     'name' => $definition['name'],
-                    'description' => 'Paket pernikahan '.$definition['name'].' lengkap dengan tim profesional WedFlow.',
+                    'description' => $definition['description'],
                     'is_active' => true,
                     'created_by' => $this->admin->id,
                     'cost_price' => 0,
-                    'selling_price' => 0,
+                    'selling_price' => $definition['price'],
                 ],
             );
 
             $cost = 0;
-            $selling = 0;
             $sort = 1;
 
             foreach ($definition['items'] as $sku) {
@@ -294,12 +396,11 @@ class DemoDataSeeder extends Seeder
                 );
 
                 $cost += (float) $item->cost_price;
-                $selling += (float) $item->selling_price;
             }
 
             $package->update([
                 'cost_price' => $cost,
-                'selling_price' => round($selling * $definition['markup'], 2),
+                'selling_price' => $definition['price'],
             ]);
 
             $this->packages[$definition['slug']] = $package->fresh();
@@ -309,11 +410,11 @@ class DemoDataSeeder extends Seeder
     private function seedClients(): void
     {
         $definitions = [
-            ['groom' => 'Rizky Pratama', 'bride' => 'Nadia Putri', 'package' => 'gold-package', 'status' => ClientStatus::Deal, 'source' => LeadSource::LandingPage, 'assigned' => $this->coordinator],
-            ['groom' => 'Andi Wijaya', 'bride' => 'Sinta Dewi', 'package' => 'platinum-package', 'status' => ClientStatus::Preparation, 'source' => LeadSource::Instagram, 'assigned' => $this->coordinator],
-            ['groom' => 'Bayu Saputra', 'bride' => 'Melati Ayu', 'package' => 'silver-package', 'status' => ClientStatus::Meeting, 'source' => LeadSource::Whatsapp, 'assigned' => $this->admin],
-            ['groom' => 'Dimas Prakoso', 'bride' => 'Clara Hidayat', 'package' => 'deluxe-intimate', 'status' => ClientStatus::Completed, 'source' => LeadSource::Referral, 'assigned' => $this->coordinator],
-            ['groom' => 'Fajar Nugroho', 'bride' => 'Putri Amelia', 'package' => 'gold-package', 'status' => ClientStatus::Inquiry, 'source' => LeadSource::LandingPage, 'assigned' => null],
+            ['groom' => 'Rizky Pratama', 'bride' => 'Nadia Putri', 'package' => 'vivace-signature', 'status' => ClientStatus::Deal, 'source' => LeadSource::LandingPage, 'assigned' => $this->coordinator],
+            ['groom' => 'Andi Wijaya', 'bride' => 'Sinta Dewi', 'package' => 'majestic-love', 'status' => ClientStatus::Preparation, 'source' => LeadSource::Instagram, 'assigned' => $this->pic],
+            ['groom' => 'Bayu Saputra', 'bride' => 'Melati Ayu', 'package' => 'full-day-wedding-organizer', 'status' => ClientStatus::Meeting, 'source' => LeadSource::Whatsapp, 'assigned' => $this->pic],
+            ['groom' => 'Dimas Prakoso', 'bride' => 'Clara Hidayat', 'package' => 'half-day-wedding-organizer', 'status' => ClientStatus::Completed, 'source' => LeadSource::Referral, 'assigned' => $this->coordinator],
+            ['groom' => 'Fajar Nugroho', 'bride' => 'Putri Amelia', 'package' => '9-months-journey-wedding-planner', 'status' => ClientStatus::Inquiry, 'source' => LeadSource::LandingPage, 'assigned' => null],
         ];
 
         $sequence = [ClientStatus::Inquiry, ClientStatus::Meeting, ClientStatus::Deal, ClientStatus::Preparation, ClientStatus::Completed];
@@ -322,24 +423,25 @@ class DemoDataSeeder extends Seeder
             $package = $this->packages[$definition['package']];
             $weddingDate = now()->addMonths(4 + $index)->addDays($index * 7);
 
-            $client = Client::create([
-                'uuid' => (string) Str::uuid(),
-                'groom_name' => $definition['groom'],
-                'bride_name' => $definition['bride'],
-                'phone' => '62833330000'.($index + 1),
-                'email' => Str::slug($definition['groom']).'@client.test',
-                'wedding_date' => $weddingDate->toDateString(),
-                'venue_name' => 'Gedung Sasana Kriya TMII',
-                'guest_count' => 300 + $index * 50,
-                'package_id' => $package->id,
-                'lead_source' => $definition['source'],
-                'status' => $definition['status'],
-                'assigned_to' => $definition['assigned']?->id,
-                'preferred_meeting_date' => now()->addDays(3 + $index),
-                'notes' => 'Klien demo #'.($index + 1),
-                'deal_at' => $definition['status'] !== ClientStatus::Inquiry && $definition['status'] !== ClientStatus::Meeting ? now()->subDays(20 - $index) : null,
-                'completed_at' => $definition['status'] === ClientStatus::Completed ? now()->subDays(5) : null,
-            ]);
+            $client = Client::firstOrCreate(
+                ['groom_name' => $definition['groom'], 'bride_name' => $definition['bride']],
+                [
+                    'uuid' => (string) Str::uuid(),
+                    'phone' => '62833330000'.($index + 1),
+                    'email' => Str::slug($definition['groom']).'@client.test',
+                    'wedding_date' => $weddingDate->toDateString(),
+                    'venue_name' => 'Gedung Sasana Kriya TMII',
+                    'guest_count' => 300 + $index * 50,
+                    'package_id' => $package->id,
+                    'lead_source' => $definition['source'],
+                    'status' => $definition['status'],
+                    'assigned_to' => $definition['assigned']?->id,
+                    'preferred_meeting_date' => now()->addDays(3 + $index),
+                    'notes' => 'Klien demo #'.($index + 1),
+                    'deal_at' => $definition['status'] !== ClientStatus::Inquiry && $definition['status'] !== ClientStatus::Meeting ? now()->subDays(20 - $index) : null,
+                    'completed_at' => $definition['status'] === ClientStatus::Completed ? now()->subDays(5) : null,
+                ],
+            );
 
             $this->seedClientHistory($client, $sequence, $definition['status']);
             $this->seedClientPackageSnapshot($client, $package);
@@ -625,21 +727,28 @@ class DemoDataSeeder extends Seeder
                 continue;
             }
 
-            GeneratedDocument::firstOrCreate(
+            $documentNumber = str_pad((string) (5 + $index + $position), 3, '0', STR_PAD_LEFT)
+                .'/'.$template->effectivePrefix().'/XII/2026';
+            $isFinal = $position === 0 && $index < 3;
+
+            /** @var DocumentParserService $parser */
+            $parser = app(DocumentParserService::class);
+            $context = $parser->buildContext($client, [
+                'nomor_surat' => $documentNumber,
+                'tanggal_surat' => now()->subDays(3)->locale('id')->isoFormat('D MMMM YYYY'),
+            ]);
+
+            GeneratedDocument::updateOrCreate(
                 ['client_id' => $client->id, 'document_template_id' => $template->id],
                 [
                     'created_by' => $this->admin->id,
-                    'document_number' => str_pad((string) (5 + $index + $position), 3, '0', STR_PAD_LEFT).'/'.$template->effectivePrefix().'/XII/2026',
+                    'document_number' => $documentNumber,
                     'type' => $template->type,
                     'title' => $template->name.' — '.$client->fullName(),
-                    'content' => str_replace(
-                        ['{{nama_pria}}', '{{nama_wanita}}', '{{tanggal_nikah}}'],
-                        [$client->groom_name, $client->bride_name, $client->wedding_date->isoFormat('D MMMM Y')],
-                        $template->body,
-                    ),
-                    'data' => ['client_uuid' => $client->uuid],
-                    'status' => $position === 0 && $index < 3 ? DocumentStatus::Final : DocumentStatus::Draft,
-                    'finalized_at' => $position === 0 && $index < 3 ? now()->subDays(3) : null,
+                    'content' => HtmlSanitizer::sanitize($parser->parse($template->body, $context)),
+                    'data' => $context + ['client_uuid' => $client->uuid],
+                    'status' => $isFinal ? DocumentStatus::Final : DocumentStatus::Draft,
+                    'finalized_at' => $isFinal ? now()->subDays(3) : null,
                 ],
             );
         }

@@ -6,6 +6,7 @@ use App\Core\Support\Rupiah;
 use App\Core\Support\Terbilang;
 use App\Modules\Clients\Models\Client;
 use App\Modules\Notifications\Models\MessageTemplateRenderer;
+use App\Modules\Settings\Services\SettingService;
 use Carbon\Carbon;
 
 /**
@@ -20,6 +21,24 @@ use Carbon\Carbon;
  */
 class DocumentParserService
 {
+    public function __construct(private readonly SettingService $settings) {}
+
+    /**
+     * Identitas perusahaan untuk kop surat.
+     *
+     * @return array{name: string, address: string, phone: string, email: string, logo: string}
+     */
+    public function company(): array
+    {
+        return [
+            'name' => (string) ($this->settings->get('company_name') ?: config('app.name', 'WedFlow CRM')),
+            'address' => (string) ($this->settings->get('company_address') ?? ''),
+            'phone' => (string) ($this->settings->get('company_phone') ?? ''),
+            'email' => (string) ($this->settings->get('company_email') ?? ''),
+            'logo' => (string) ($this->settings->get('company_logo') ?? ''),
+        ];
+    }
+
     /**
      * Tag tepercaya yang TIDAK di-escape (dibangun dari data internal).
      *
@@ -49,7 +68,13 @@ class DocumentParserService
             ? Carbon::parse($client->wedding_date)->locale('id')->isoFormat('D MMMM YYYY')
             : '-';
 
+        $company = $this->company();
+
         return [
+            'company_name' => $company['name'],
+            'company_address' => $company['address'],
+            'company_phone' => $company['phone'],
+            'company_email' => $company['email'],
             'nomor_surat' => (string) ($extra['nomor_surat'] ?? ''),
             'tanggal_surat' => (string) ($extra['tanggal_surat'] ?? Carbon::now()->locale('id')->isoFormat('D MMMM YYYY')),
             'nama_pria' => (string) $client->groom_name,
@@ -101,7 +126,7 @@ class DocumentParserService
             $rows = '<tr><td colspan="3">Belum ada item paket.</td></tr>';
         }
 
-        return '<table><thead><tr><th>Nama Item</th><th>Qty</th><th>Harga</th></tr></thead><tbody>'.$rows.'</tbody></table>';
+        return '<table class="doc-table"><thead><tr><th>Nama Item</th><th class="text-center">Qty</th><th>Harga</th></tr></thead><tbody>'.$rows.'</tbody></table>';
     }
 
     private function paymentTermsTable(Client $client): string
@@ -121,6 +146,6 @@ class DocumentParserService
             $rows = '<tr><td colspan="3">Belum ada termin pembayaran.</td></tr>';
         }
 
-        return '<table><thead><tr><th>Termin</th><th>Jatuh Tempo</th><th>Nominal</th></tr></thead><tbody>'.$rows.'</tbody></table>';
+        return '<table class="doc-table"><thead><tr><th>Termin</th><th>Jatuh Tempo</th><th>Nominal</th></tr></thead><tbody>'.$rows.'</tbody></table>';
     }
 }

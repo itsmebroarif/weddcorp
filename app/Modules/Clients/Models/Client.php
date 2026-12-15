@@ -95,6 +95,12 @@ class Client extends Model
         return $this->belongsTo(User::class, 'assigned_to');
     }
 
+    /** @return HasMany<AgendaItem, $this> */
+    public function agendaItems(): HasMany
+    {
+        return $this->hasMany(AgendaItem::class)->orderBy('sort_order')->orderBy('scheduled_at');
+    }
+
     /** @return HasMany<ClientStatusHistory, $this> */
     public function statusHistories(): HasMany
     {

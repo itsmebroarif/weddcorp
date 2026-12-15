@@ -64,7 +64,9 @@
             <div class="demo-box p-3 mt-4">
                 <strong><i class="fas fa-key mr-1"></i> Kredensial Demo</strong>
                 <table class="table table-sm table-borderless mb-1 mt-2">
+                    <tr><td>Super Admin</td><td><code>superadmin@wedflow.test</code></td></tr>
                     <tr><td>Admin</td><td><code>admin@wedflow.test</code></td></tr>
+                    <tr><td>PIC</td><td><code>pic@wedflow.test</code></td></tr>
                     <tr><td>Koordinator</td><td><code>coordinator@wedflow.test</code></td></tr>
                     <tr><td>Keuangan</td><td><code>finance@wedflow.test</code></td></tr>
                 </table>

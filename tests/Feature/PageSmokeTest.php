@@ -39,6 +39,8 @@ test('semua halaman GET utama dapat dimuat tanpa error', function () {
         'clients.create' => [],
         'clients.show' => ['client' => $client],
         'clients.edit' => ['client' => $client],
+        'clients.agenda.index' => ['client' => $client],
+        'clients.agenda.create' => ['client' => $client],
 
         'packages.index' => [],
         'packages.create' => [],
@@ -76,6 +78,8 @@ test('semua halaman GET utama dapat dimuat tanpa error', function () {
 
         'notifications.index' => [],
         'settings.index' => [],
+        'settings.accounts.index' => [],
+        'settings.accounts.create' => [],
         'leads.tester.show' => [],
 
         'clients.portal' => ['uuid' => $client->uuid],

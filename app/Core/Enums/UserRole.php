@@ -33,4 +33,13 @@ enum UserRole: string
     {
         return [self::Pic, self::Coordinator];
     }
+
+    /**
+     * @param  list<UserRole>  $roles
+     * @return list<string>
+     */
+    public static function values(array $roles): array
+    {
+        return array_map(static fn (UserRole $role): string => $role->value, $roles);
+    }
 }

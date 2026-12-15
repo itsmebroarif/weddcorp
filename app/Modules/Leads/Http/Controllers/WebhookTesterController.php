@@ -6,6 +6,7 @@ use App\Core\Http\Controllers\Controller;
 use App\Modules\Leads\Services\LeadAutomationService;
 use App\Modules\Settings\Services\SettingService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
@@ -21,6 +22,8 @@ class WebhookTesterController extends Controller
 
     public function show(): View
     {
+        Gate::authorize('webhook_tester');
+
         return view('leads.webhook-tester', [
             'result' => null,
             'payload' => $this->examplePayload(),
@@ -30,6 +33,8 @@ class WebhookTesterController extends Controller
 
     public function run(Request $request): View
     {
+        Gate::authorize('webhook_tester');
+
         $data = $request->validate([
             'groom_name' => ['required', 'string', 'max:120'],
             'bride_name' => ['required', 'string', 'max:120'],

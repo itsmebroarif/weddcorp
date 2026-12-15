@@ -66,6 +66,7 @@ class GeneratedDocumentController extends Controller
 
         return view('documents.show', [
             'document' => $generatedDocument,
+            'company' => $this->parser->company(),
         ]);
     }
 
@@ -161,7 +162,9 @@ class GeneratedDocumentController extends Controller
         /** @var PdfRenderer $renderer */
         $renderer = app(PdfRenderer::class);
 
-        return response($renderer->render(HtmlSanitizer::sanitize($generatedDocument->content)), 200, [
+        return response($renderer->render(HtmlSanitizer::sanitize($generatedDocument->content), [
+            'company' => $this->parser->company(),
+        ]), 200, [
             'Content-Type' => 'text/html; charset=utf-8',
         ]);
     }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Clients\Http\Controllers\AgendaController;
 use App\Modules\Clients\Http\Controllers\ClientController;
 use App\Modules\Clients\Http\Controllers\ClientPortalController;
 use App\Modules\Clients\Http\Controllers\ClientVendorController;
@@ -17,6 +18,15 @@ Route::middleware('auth')->group(function (): void {
     Route::put('/clients/{client}', [ClientController::class, 'update'])->name('clients.update');
     Route::delete('/clients/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
     Route::post('/clients/{client}/status', [ClientController::class, 'transition'])->name('clients.status');
+
+    // Kanban agenda per project wedding
+    Route::get('/clients/{client}/agenda', [AgendaController::class, 'index'])->name('clients.agenda.index');
+    Route::get('/clients/{client}/agenda/create', [AgendaController::class, 'create'])->name('clients.agenda.create');
+    Route::post('/clients/{client}/agenda', [AgendaController::class, 'store'])->name('clients.agenda.store');
+    Route::get('/clients/{client}/agenda/{agendaItem}/edit', [AgendaController::class, 'edit'])->name('clients.agenda.edit');
+    Route::put('/clients/{client}/agenda/{agendaItem}', [AgendaController::class, 'update'])->name('clients.agenda.update');
+    Route::delete('/clients/{client}/agenda/{agendaItem}', [AgendaController::class, 'destroy'])->name('clients.agenda.destroy');
+    Route::post('/clients/{client}/agenda/{agendaItem}/status', [AgendaController::class, 'transition'])->name('clients.agenda.status');
 
     Route::post('/clients/{client}/meetings', [MeetingController::class, 'store'])->name('clients.meetings.store');
     Route::put('/meetings/{meeting}', [MeetingController::class, 'update'])->name('clients.meetings.update');
