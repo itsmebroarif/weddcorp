@@ -435,6 +435,7 @@
                 padding: .3rem .4rem calc(.3rem + env(safe-area-inset-bottom, 0px));
             }
             .bottom-nav__item {
+                position: relative;
                 flex: 1 1 0;
                 display: flex; flex-direction: column; align-items: center; gap: .15rem;
                 padding: .4rem .2rem;
@@ -448,6 +449,61 @@
             .bottom-nav__item i { font-size: 1.05rem; }
             .bottom-nav__item:hover { text-decoration: none; color: var(--md-on-surface); background: var(--md-surface-container-low); }
             .bottom-nav__item.active { color: var(--md-on-primary-container); background: var(--md-primary-container); }
+            .bottom-nav__dot {
+                position: absolute; top: 4px; right: 50%; margin-right: -22px;
+                min-width: 17px; height: 17px; padding: 0 4px; border-radius: var(--md-radius-full);
+                background: var(--md-danger); color: #fff;
+                font-size: .58rem; font-weight: 700; line-height: 17px; text-align: center;
+                box-shadow: 0 0 0 2px var(--md-surface);
+            }
+            #bottom-more-toggle { border: 0; background: transparent; cursor: pointer; }
+            #bottom-more-toggle[aria-expanded="true"] { color: var(--md-on-primary-container); background: var(--md-primary-container); }
+
+            /* Panel menu "Lainnya" — lembar bawah di atas bottom nav */
+            .bottom-more-backdrop {
+                display: block; position: fixed; inset: 0; z-index: 1028;
+                background: rgba(16, 24, 40, .42);
+                opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility .2s ease;
+            }
+            .bottom-more-backdrop.is-open { opacity: 1; visibility: visible; }
+            .bottom-more-sheet {
+                display: block; position: fixed; left: 8px; right: 8px;
+                bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+                z-index: 1031;
+                max-height: min(70vh, 520px); overflow-y: auto; overscroll-behavior: contain;
+                background: var(--md-surface); border: 1px solid var(--md-outline);
+                border-radius: var(--md-radius); box-shadow: 0 12px 32px rgba(16, 24, 40, .18);
+                padding: .4rem .65rem .75rem;
+                opacity: 0; visibility: hidden; transform: translateY(12px);
+                transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
+            }
+            .bottom-more-sheet.is-open { opacity: 1; visibility: visible; transform: none; }
+            .bottom-more-sheet__handle {
+                width: 36px; height: 4px; border-radius: var(--md-radius-full);
+                background: var(--md-outline); margin: .2rem auto .55rem;
+            }
+            .bottom-more__group + .bottom-more__group { margin-top: .6rem; }
+            .bottom-more__label {
+                display: block; margin: 0 0 .35rem .15rem;
+                font-size: .63rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+                color: var(--md-on-surface-variant);
+            }
+            .bottom-more__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+            .bottom-more__item {
+                display: flex; flex-direction: column; align-items: center; gap: .3rem;
+                padding: .55rem .25rem; border-radius: var(--md-radius-sm);
+                color: var(--md-on-surface-variant); font-size: .68rem; font-weight: 600; text-align: center;
+                text-decoration: none; min-height: 74px; justify-content: center;
+            }
+            .bottom-more__item:hover, .bottom-more__item:active { text-decoration: none; background: var(--md-surface-container-low); color: var(--md-on-surface); }
+            .bottom-more__item.active { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+            .bottom-more__item--danger { color: var(--md-danger); }
+            .bottom-more__item--danger .bottom-more__icon { background: color-mix(in srgb, var(--md-danger) 12%, transparent); color: var(--md-danger); }
+            .bottom-more__icon {
+                width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%;
+                display: inline-flex; align-items: center; justify-content: center;
+                background: var(--md-surface-container); color: var(--crm-accent); font-size: .85rem;
+            }
         }
 
         /* -------------------------------------------- Responsif tablet & ponsel */
@@ -471,7 +527,7 @@
         }
 
         @media print {
-            .main-header, .main-sidebar, .main-footer, .bottom-nav, .no-print { display: none !important; }
+            .main-header, .main-sidebar, .main-footer, .bottom-nav, .bottom-more-sheet, .bottom-more-backdrop, .no-print { display: none !important; }
             .content-wrapper { margin: 0 !important; }
             .app-main { padding: 0 !important; }
             .md-card, .md-stat, .md-hero { box-shadow: none !important; break-inside: avoid; }
@@ -541,6 +597,8 @@
         'use strict';
 
         var SIDEBAR_KEY = 'wedd_sidebar_state';
+        var SIDEBAR_SCROLL_KEY = 'wedd_sidebar_scroll';
+        var suppressScrollSaveUntil = 0;
 
         /* ---- state sidebar: buka/tutup bertahan antar halaman ---- */
         function applySidebarState() {
@@ -560,7 +618,63 @@
             } catch (e) { /* storage tidak tersedia */ }
         }
 
+        /* ---- posisi scroll sidebar bertahan antar halaman (termasuk navigasi Turbo) ----
+           OverlayScrollbars memindah scroll ke .os-viewport; tanpa itu .sidebar yang scroll. */
+        function sidebarScrollTarget() {
+            var sidebar = document.querySelector('.main-sidebar .sidebar');
+
+            if (!sidebar) {
+                return null;
+            }
+
+            return sidebar.querySelector('.os-viewport') || sidebar;
+        }
+
+        function rememberSidebarScroll() {
+            var target = sidebarScrollTarget();
+
+            if (!target) {
+                return;
+            }
+
+            try {
+                localStorage.setItem(SIDEBAR_SCROLL_KEY, String(target.scrollTop));
+            } catch (e) { /* storage tidak tersedia */ }
+        }
+
+        function restoreSidebarScroll() {
+            var target = sidebarScrollTarget();
+
+            if (!target) {
+                return;
+            }
+
+            var saved;
+
+            try {
+                saved = parseInt(localStorage.getItem(SIDEBAR_SCROLL_KEY) || '0', 10);
+            } catch (e) {
+                saved = 0;
+            }
+
+            if (!isFinite(saved) || saved <= 0) {
+                return;
+            }
+
+            target.scrollTop = saved;
+        }
+
+        /* AdminLTE mengganti kontainer scroll saat OverlayScrollbars aktif, jadi
+           pemulihan dilakukan beberapa kali dan penulisan scroll saat init diabaikan. */
+        function scheduleSidebarRestore() {
+            suppressScrollSaveUntil = Date.now() + 700;
+            restoreSidebarScroll();
+            window.setTimeout(restoreSidebarScroll, 150);
+            window.setTimeout(restoreSidebarScroll, 400);
+        }
+
         applySidebarState();
+        scheduleSidebarRestore();
 
         /* ---- daftarkan listener sekali saja (script ini dievaluasi ulang tiap kunjungan Turbo) ---- */
         if (window.__wedflowSpaBound) {
@@ -568,6 +682,67 @@
             return;
         }
         window.__wedflowSpaBound = true;
+
+        /* ---- simpan posisi scroll sidebar saat bergulir / sebelum pindah halaman ---- */
+        var sidebarScrollTimer;
+        document.addEventListener('scroll', function (event) {
+            var target = sidebarScrollTarget();
+
+            if (!target || event.target !== target || Date.now() < suppressScrollSaveUntil) {
+                return;
+            }
+
+            window.clearTimeout(sidebarScrollTimer);
+            sidebarScrollTimer = window.setTimeout(rememberSidebarScroll, 100);
+        }, true);
+
+        document.addEventListener('turbo:before-visit', rememberSidebarScroll);
+        document.addEventListener('turbo:load', scheduleSidebarRestore);
+
+        /* ---- Menu "Lainnya" di bottom nav (mobile) ---- */
+        function closeBottomMore() {
+            var sheet = document.getElementById('bottom-more-sheet');
+            var backdrop = document.querySelector('[data-bottom-more-backdrop]');
+            var toggle = document.querySelector('[data-bottom-more-toggle]');
+
+            if (sheet) sheet.classList.remove('is-open');
+            if (backdrop) backdrop.classList.remove('is-open');
+            if (toggle) toggle.setAttribute('aria-expanded', 'false');
+        }
+
+        document.addEventListener('click', function (event) {
+            var toggle = event.target.closest('[data-bottom-more-toggle]');
+            var sheet = document.getElementById('bottom-more-sheet');
+            var backdrop = document.querySelector('[data-bottom-more-backdrop]');
+
+            if (!sheet || !backdrop) return;
+
+            if (toggle) {
+                event.preventDefault();
+                var open = !sheet.classList.contains('is-open');
+                sheet.classList.toggle('is-open', open);
+                backdrop.classList.toggle('is-open', open);
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+                return;
+            }
+
+            if (event.target.closest('[data-bottom-more-backdrop]') || event.target.closest('#bottom-more-sheet a')) {
+                closeBottomMore();
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeBottomMore();
+            }
+        });
+
+        window.addEventListener('resize', function () {
+            if (window.innerWidth >= 768) {
+                closeBottomMore();
+            }
+        });
 
         document.addEventListener('click', function (event) {
             var trigger = event.target.closest('[data-widget="pushmenu"]');

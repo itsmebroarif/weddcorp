@@ -33,7 +33,7 @@ class ModuleServiceProvider extends ServiceProvider
         }
 
         // Lonceng notifikasi selalu terisi di navbar & drawer (prd.md M1-05).
-        View::composer(['partials.navbar', 'partials.sidebar'], function ($view): void {
+        View::composer(['partials.navbar', 'partials.sidebar', 'partials.bottom-nav'], function ($view): void {
             $view->with('unreadCount', NotificationLog::query()->unread()->count());
         });
     }
