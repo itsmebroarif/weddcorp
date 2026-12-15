@@ -97,6 +97,64 @@ test('update vendor mengubah data yang tersimpan', function () {
     ]);
 });
 
+test('vendor dengan kategori Yang Lainnya membuat kategori baru', function () {
+    $coordinator = User::factory()->coordinator()->create();
+
+    $this->actingAs($coordinator)
+        ->post(route('vendors.store'), [
+            'vendor_category_id' => '__new__',
+            'new_category_name' => 'Transportasi',
+            'name' => 'Sewa Alphard Jakarta',
+            'rating' => 5,
+            'is_active' => 1,
+        ])
+        ->assertRedirect(route('vendors.index'));
+
+    $this->assertDatabaseHas('vendor_categories', ['name' => 'Transportasi', 'slug' => 'transportasi']);
+    $this->assertDatabaseHas('vendors', [
+        'name' => 'Sewa Alphard Jakarta',
+        'vendor_category_id' => VendorCategory::query()->where('slug', 'transportasi')->value('id'),
+    ]);
+});
+
+test('kategori Yang Lainnya tanpa nama ditolak', function () {
+    $coordinator = User::factory()->coordinator()->create();
+
+    $this->actingAs($coordinator)
+        ->from(route('vendors.create'))
+        ->post(route('vendors.store'), [
+            'vendor_category_id' => '__new__',
+            'name' => 'Vendor Tanpa Nama Kategori',
+            'rating' => 5,
+        ])
+        ->assertRedirect(route('vendors.create'))
+        ->assertSessionHasErrors(['new_category_name']);
+
+    expect(Vendor::count())->toBe(0);
+});
+
+test('update vendor ke kategori Yang Lainnya memakai kategori yang sama bila slug sudah ada', function () {
+    $coordinator = User::factory()->coordinator()->create();
+    $existing = VendorCategory::factory()->create(['name' => 'Hiburan', 'slug' => 'hiburan']);
+    $vendor = Vendor::factory()->create(['name' => 'Vendor Lama']);
+
+    $this->actingAs($coordinator)
+        ->put(route('vendors.update', $vendor), [
+            'vendor_category_id' => '__new__',
+            'new_category_name' => 'Hiburan',
+            'name' => 'Vendor Lama',
+            'contact_person' => $vendor->contact_person,
+            'phone' => $vendor->phone,
+            'email' => $vendor->email,
+            'rating' => 5,
+            'is_active' => 1,
+        ])
+        ->assertRedirect(route('vendors.index'));
+
+    expect(VendorCategory::query()->where('slug', 'hiburan')->count())->toBe(1)
+        ->and($vendor->fresh()->vendor_category_id)->toBe($existing->id);
+});
+
 test('hapus vendor menghapus record dari database', function () {
     $coordinator = User::factory()->coordinator()->create();
     $vendor = Vendor::factory()->create();

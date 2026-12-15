@@ -15,6 +15,8 @@ test('Rupiah memformat angka dengan pemisah ribuan', function () {
 
 test('Terbilang mengubah angka menjadi kata Indonesia', function () {
     expect(Terbilang::convert(0))->toBe('nol rupiah')
+        ->and(Terbilang::convert(20))->toBe('dua puluh rupiah')
+        ->and(Terbilang::convert(25))->toBe('dua puluh lima rupiah')
         ->and(Terbilang::convert(1_000_000))->toBe('satu juta rupiah')
         ->and(Terbilang::convert(1500))->toBe('seribu lima ratus rupiah');
 });

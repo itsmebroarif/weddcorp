@@ -22,12 +22,12 @@
                             <div class="form-group col-md-6">
                                 <label for="groom_name">Nama Pria *</label>
                                 <input type="text" id="groom_name" name="groom_name" class="form-control" required
-                                       value="{{ old('groom_name', $defaultPayload['groom_name'] ?? 'Rizky Pratama') }}">
+                                       value="{{ old('groom_name', $defaultPayload['groom_name'] ?? 'Rizky Pratama') }}" placeholder="cth. Nama mempelai pria">
                             </div>
                             <div class="form-group col-md-6">
                                 <label for="bride_name">Nama Wanita *</label>
                                 <input type="text" id="bride_name" name="bride_name" class="form-control" required
-                                       value="{{ old('bride_name', $defaultPayload['bride_name'] ?? 'Nadia Putri') }}">
+                                       value="{{ old('bride_name', $defaultPayload['bride_name'] ?? 'Nadia Putri') }}" placeholder="cth. Nama mempelai wanita">
                             </div>
                         </div>
                         <div class="form-row">
@@ -40,26 +40,26 @@
                             <div class="form-group col-md-6">
                                 <label for="email">Email</label>
                                 <input type="email" id="email" name="email" class="form-control"
-                                       value="{{ old('email', $defaultPayload['email'] ?? 'rizky.nadia@example.com') }}">
+                                       value="{{ old('email', $defaultPayload['email'] ?? 'rizky.nadia@example.com') }}" placeholder="cth. nama@email.com">
                             </div>
                         </div>
                         <div class="form-row">
                             <div class="form-group col-md-6">
                                 <label for="wedding_date">Tanggal Nikah *</label>
                                 <input type="date" id="wedding_date" name="wedding_date" class="form-control" required
-                                       value="{{ old('wedding_date', $defaultPayload['wedding_date'] ?? now()->addMonths(6)->toDateString()) }}">
+                                       value="{{ old('wedding_date', $defaultPayload['wedding_date'] ?? now()->addMonths(6)->toDateString()) }}" placeholder="cth. 2027-05-15">
                             </div>
                             <div class="form-group col-md-6">
                                 <label for="guest_count">Jumlah Tamu</label>
                                 <input type="number" id="guest_count" name="guest_count" class="form-control" min="1" max="10000"
-                                       value="{{ old('guest_count', $defaultPayload['guest_count'] ?? 500) }}">
+                                       value="{{ old('guest_count', $defaultPayload['guest_count'] ?? 500) }}" placeholder="cth. 500">
                             </div>
                         </div>
                         <div class="form-row">
                             <div class="form-group col-md-6">
                                 <label for="venue_name">Venue</label>
                                 <input type="text" id="venue_name" name="venue_name" class="form-control"
-                                       value="{{ old('venue_name', $defaultPayload['venue_name'] ?? 'Gedung Sasana Kriya TMII') }}">
+                                       value="{{ old('venue_name', $defaultPayload['venue_name'] ?? 'Gedung Sasana Kriya TMII') }}" placeholder="cth. Gedung Sasana Kriya TMII">
                             </div>
                             <div class="form-group col-md-6">
                                 <label for="lead_source">Sumber Lead</label>
@@ -75,7 +75,7 @@
                         <div class="form-group">
                             <label for="preferred_meeting_date">Jadwal Konsultasi</label>
                             <input type="datetime-local" id="preferred_meeting_date" name="preferred_meeting_date" class="form-control"
-                                   value="{{ old('preferred_meeting_date', $defaultPayload['preferred_meeting_date'] ?? now()->addDays(3)->setTime(14, 0)->format('Y-m-d\TH:i')) }}">
+                                   value="{{ old('preferred_meeting_date', $defaultPayload['preferred_meeting_date'] ?? now()->addDays(3)->setTime(14, 0)->format('Y-m-d\TH:i')) }}" placeholder="cth. tanggal & jam pertemuan">
                         </div>
                         <button type="submit" class="btn btn-primary btn-block">
                             <i class="fas fa-play mr-1"></i> Jalankan Simulasi

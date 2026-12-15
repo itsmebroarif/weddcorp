@@ -3,11 +3,12 @@
     <div class="form-group col-md-5">
         <label for="name">Nama Template *</label>
         <input type="text" id="name" name="name" class="form-control" required maxlength="120"
-               value="{{ old('name', $template?->name) }}">
+               value="{{ old('name', $template?->name) }}" placeholder="cth. Quotation / Penawaran">
     </div>
     <div class="form-group col-md-3">
         <label for="type">Tipe *</label>
         <select id="type" name="type" class="form-control" required>
+            <option value="" @selected(old('type', $template?->type?->value) === null)>— Pilih jenis surat —</option>
             @foreach (\App\Core\Enums\DocumentType::cases() as $type)
                 <option value="{{ $type->value }}" @selected(old('type', $template?->type?->value) === $type->value)>{{ $type->label() }}</option>
             @endforeach
@@ -30,7 +31,7 @@
 <div class="form-group">
     <label for="description">Deskripsi</label>
     <input type="text" id="description" name="description" class="form-control" maxlength="255"
-           value="{{ old('description', $template?->description) }}">
+           value="{{ old('description', $template?->description) }}" placeholder="Tulis keterangan singkat di sini …">
 </div>
 
 <div class="form-group">

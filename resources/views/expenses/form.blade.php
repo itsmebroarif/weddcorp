@@ -3,11 +3,12 @@
     <div class="form-group col-md-3">
         <label for="incurred_at">Tanggal *</label>
         <input type="date" id="incurred_at" name="incurred_at" class="form-control" required
-               value="{{ old('incurred_at', $expense?->incurred_at?->toDateString() ?? now()->toDateString()) }}">
+               value="{{ old('incurred_at', $expense?->incurred_at?->toDateString() ?? now()->toDateString()) }}" placeholder="cth. tanggal pengeluaran">
     </div>
     <div class="form-group col-md-3">
         <label for="category">Kategori *</label>
         <select id="category" name="category" class="form-control" required>
+            <option value="" @selected(old('category', $expense?->category) === null)>— Pilih kategori pengeluaran —</option>
             @foreach (['Sewa', 'Catering', 'Transportasi', 'Gaji Tim', 'Marketing', 'Dekorasi', 'Lainnya'] as $category)
                 <option value="{{ $category }}" @selected(old('category', $expense?->category) === $category)>{{ $category }}</option>
             @endforeach
@@ -16,7 +17,7 @@
     <div class="form-group col-md-3">
         <label for="amount">Nominal *</label>
         <input type="number" id="amount" name="amount" class="form-control" min="0" required
-               value="{{ old('amount', $expense?->amount ?? 0) }}">
+               value="{{ old('amount', $expense?->amount ?? 0) }}" placeholder="cth. 5000000">
     </div>
     <div class="form-group col-md-3">
         <label for="vendor_id">Vendor</label>
@@ -47,5 +48,5 @@
 
 <div class="form-group">
     <label for="description">Deskripsi *</label>
-    <textarea id="description" name="description" rows="3" class="form-control" required maxlength="255">{{ old('description', $expense?->description) }}</textarea>
+    <textarea id="description" name="description" rows="3" class="form-control" required maxlength="255" placeholder="Tulis keterangan singkat di sini …">{{ old('description', $expense?->description) }}</textarea>
 </div>

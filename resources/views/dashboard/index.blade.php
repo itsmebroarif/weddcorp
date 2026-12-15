@@ -32,11 +32,57 @@
                 <span class="d-none d-sm-inline">Presentasi Bisnis</span>
                 <span class="d-sm-none">Presentasi</span>
             </a>
-            <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#printModal">
+            <button type="button" class="btn btn-primary" data-inline-toggle="print-report-form"
+                    aria-expanded="false" aria-controls="print-report-form">
                 <i class="fas fa-print"></i> Cetak Laporan
             </button>
         </x-slot:actions>
     </x-m-page-header>
+
+    {{-- Form cetak laporan (inline, tanpa popup) --}}
+    <div class="card card-body mb-3 d-none" id="print-report-form" data-inline-panel>
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+                <h5 class="mb-1"><i class="fas fa-print mr-1 text-primary"></i> Cetak Laporan Bisnis</h5>
+                <p class="mb-0 text-muted small">Pilih rentang dan bagian laporan, lalu buka laporannya. Gunakan dialog cetak browser untuk menyimpan sebagai PDF.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-inline-close aria-label="Tutup form laporan">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form method="GET" action="{{ route('dashboard.report') }}">
+            <div class="form-row">
+                <div class="form-group col-md-4">
+                    <label for="report-months">Rentang tren</label>
+                    <select name="bulan" id="report-months" class="form-control">
+                        <option value="3">3 bulan terakhir</option>
+                        <option value="6" selected>6 bulan terakhir</option>
+                        <option value="12">12 bulan terakhir</option>
+                    </select>
+                </div>
+                <div class="form-group col-md-8">
+                    <span class="d-block mb-2 font-weight-bold" style="font-size:.85rem;">Bagian laporan yang dicetak</span>
+                    <div class="row">
+                        @foreach ($reportSections as $key => $label)
+                            <div class="col-md-6">
+                                <div class="custom-control custom-checkbox mb-2">
+                                    <input type="checkbox" class="custom-control-input" id="section-{{ $key }}"
+                                           name="sections[]" value="{{ $key }}" checked>
+                                    <label class="custom-control-label" for="section-{{ $key }}">{{ $label }}</label>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+            <div>
+                <button type="button" class="btn btn-light" data-inline-close>Batal</button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-file-alt"></i> Buka Laporan
+                </button>
+            </div>
+        </form>
+    </div>
 
     <div class="row">
         {{-- Sapaan & konversi --}}
@@ -439,51 +485,6 @@
         </div>
     </div>
 
-    {{-- Modal pilih bagian laporan --}}
-    <div class="modal fade" id="printModal" tabindex="-1" role="dialog" aria-labelledby="printModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-            <form class="modal-content" method="GET" action="{{ route('dashboard.report') }}">
-                <div class="modal-header">
-                    <div>
-                        <h5 class="modal-title" id="printModalLabel">Cetak Laporan Bisnis</h5>
-                        <p class="mb-0 text-muted" style="font-size:.8rem;">Pilih informasi yang ingin dicetak, lalu simpan sebagai PDF bila perlu.</p>
-                    </div>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Tutup">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <div class="form-group mb-3">
-                        <label for="report-months">Rentang tren</label>
-                        <select name="bulan" id="report-months" class="form-control">
-                            <option value="3">3 bulan terakhir</option>
-                            <option value="6" selected>6 bulan terakhir</option>
-                            <option value="12">12 bulan terakhir</option>
-                        </select>
-                    </div>
-
-                    <span class="md-eyebrow d-block mb-2">Bagian laporan</span>
-                    <div class="row">
-                        @foreach ($reportSections as $key => $label)
-                            <div class="col-md-6">
-                                <div class="custom-control custom-checkbox mb-2">
-                                    <input type="checkbox" class="custom-control-input" id="section-{{ $key }}"
-                                           name="sections[]" value="{{ $key }}" checked>
-                                    <label class="custom-control-label" for="section-{{ $key }}">{{ $label }}</label>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-file-alt"></i> Buka laporan
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
 @endsection
 
 @push('scripts')

@@ -16,6 +16,7 @@
             <div class="form-group col-md-3">
                 <label for="type">Jenis *</label>
                 <select id="type" name="type" class="form-control" required>
+                    <option value="" @selected(old('type') === null)>— Pilih jenis spreadsheet —</option>
                     @foreach (\App\Core\Enums\SpreadsheetType::cases() as $type)
                         <option value="{{ $type->value }}" @selected(old('type') === $type->value)>{{ $type->label() }}</option>
                     @endforeach

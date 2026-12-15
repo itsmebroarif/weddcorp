@@ -28,11 +28,11 @@
                     @csrf
                     <div class="form-group">
                         <label for="new_password">Password Baru *</label>
-                        <input type="password" id="new_password" name="password" class="form-control" required minlength="8" autocomplete="new-password">
+                        <input type="password" id="new_password" name="password" class="form-control" required minlength="8" autocomplete="new-password" placeholder="Kata sandi baru (minimal 8 karakter)">
                     </div>
                     <div class="form-group">
                         <label for="new_password_confirmation">Ulangi Password Baru *</label>
-                        <input type="password" id="new_password_confirmation" name="password_confirmation" class="form-control" required minlength="8" autocomplete="new-password">
+                        <input type="password" id="new_password_confirmation" name="password_confirmation" class="form-control" required minlength="8" autocomplete="new-password" placeholder="Ulangi kata sandi baru">
                     </div>
                     <button type="submit" class="btn btn-warning">
                         <i class="fas fa-sync-alt mr-1"></i> Reset Password

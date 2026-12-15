@@ -191,15 +191,15 @@
                             </div>
                             <div class="form-group col-md-1">
                                 <label>Qty</label>
-                                <input type="number" name="qty" class="form-control" value="1" min="0" step="0.5">
+                                <input type="number" name="qty" class="form-control" value="1" min="0" step="0.5" placeholder="cth. 1">
                             </div>
                             <div class="form-group col-md-2">
                                 <label>Harga Jual</label>
-                                <input type="number" name="selling_price" class="form-control" value="0" min="0">
+                                <input type="number" name="selling_price" class="form-control" value="0" min="0" placeholder="cth. Harga jual">
                             </div>
                             <div class="form-group col-md-2">
                                 <label>Diskon</label>
-                                <input type="number" name="discount" class="form-control" value="0" min="0">
+                                <input type="number" name="discount" class="form-control" value="0" min="0" placeholder="cth. 0">
                             </div>
                             <div class="form-group col-md-1">
                                 <button type="submit" class="btn btn-success btn-block"><i class="fas fa-plus"></i></button>
@@ -262,11 +262,11 @@
                             </div>
                             <div class="form-group col-md-2">
                                 <label>Harga Sepakat</label>
-                                <input type="number" name="agreed_price" class="form-control" value="0" min="0">
+                                <input type="number" name="agreed_price" class="form-control" value="0" min="0" placeholder="cth. 5000000">
                             </div>
                             <div class="form-group col-md-2">
                                 <label>Jatuh Tempo</label>
-                                <input type="date" name="due_date" class="form-control">
+                                <input type="date" name="due_date" class="form-control" placeholder="cth. tanggal jatuh tempo">
                             </div>
                             <div class="form-group col-md-1">
                                 <button type="submit" class="btn btn-success btn-block"><i class="fas fa-plus"></i></button>
@@ -323,15 +323,15 @@
                                     </div>
                                     <div class="form-group col-md-2">
                                         <label>Urutan</label>
-                                        <input type="number" name="sequence" class="form-control" min="1" value="{{ ($client->paymentTerms->count() ?? 0) + 1 }}">
+                                        <input type="number" name="sequence" class="form-control" min="1" value="{{ ($client->paymentTerms->count() ?? 0) + 1 }}" placeholder="cth. 1">
                                     </div>
                                     <div class="form-group col-md-3">
                                         <label>Nominal</label>
-                                        <input type="number" name="amount" class="form-control" min="0" value="0">
+                                        <input type="number" name="amount" class="form-control" min="0" value="0" placeholder="cth. 5000000">
                                     </div>
                                     <div class="form-group col-md-2">
                                         <label>Jatuh Tempo</label>
-                                        <input type="date" name="due_date" class="form-control">
+                                        <input type="date" name="due_date" class="form-control" placeholder="cth. tanggal jatuh tempo">
                                     </div>
                                     <div class="form-group col-md-1">
                                         <button type="submit" class="btn btn-success btn-block"><i class="fas fa-plus"></i></button>
@@ -392,7 +392,7 @@
                                     </div>
                                     <div class="form-group col-md-3">
                                         <label>Nominal *</label>
-                                        <input type="number" name="amount" class="form-control" required min="1" value="0">
+                                        <input type="number" name="amount" class="form-control" required min="1" value="0" placeholder="cth. 5000000">
                                     </div>
                                     <div class="form-group col-md-3">
                                         <label>Metode</label>
@@ -404,7 +404,7 @@
                                     </div>
                                     <div class="form-group col-md-2">
                                         <label>Tanggal</label>
-                                        <input type="date" name="paid_at" class="form-control" value="{{ now()->toDateString() }}">
+                                        <input type="date" name="paid_at" class="form-control" value="{{ now()->toDateString() }}" placeholder="cth. tanggal pembayaran">
                                     </div>
                                     <div class="form-group col-md-12">
                                         <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Catat</button>
@@ -454,23 +454,23 @@
                             @csrf
                             <div class="form-group col-md-3">
                                 <label>Aktivitas *</label>
-                                <input type="text" name="title" class="form-control" required maxlength="150">
+                                <input type="text" name="title" class="form-control" required maxlength="150" placeholder="cth. Judul item / kegiatan">
                             </div>
                             <div class="form-group col-md-2">
                                 <label>Mulai *</label>
-                                <input type="datetime-local" name="start_time" class="form-control" required>
+                                <input type="datetime-local" name="start_time" class="form-control" required placeholder="cth. jam mulai">
                             </div>
                             <div class="form-group col-md-2">
                                 <label>Selesai</label>
-                                <input type="datetime-local" name="end_time" class="form-control">
+                                <input type="datetime-local" name="end_time" class="form-control" placeholder="cth. jam selesai">
                             </div>
                             <div class="form-group col-md-2">
                                 <label>Lokasi</label>
-                                <input type="text" name="location" class="form-control" maxlength="180">
+                                <input type="text" name="location" class="form-control" maxlength="180" placeholder="cth. Tempat kegiatan">
                             </div>
                             <div class="form-group col-md-2">
                                 <label>Penanggung Jawab</label>
-                                <input type="text" name="responsible_person" class="form-control" maxlength="120">
+                                <input type="text" name="responsible_person" class="form-control" maxlength="120" placeholder="cth. Nama PIC / penanggung jawab">
                             </div>
                             <div class="form-group col-md-1">
                                 <button type="submit" class="btn btn-success btn-block"><i class="fas fa-plus"></i></button>
@@ -515,7 +515,7 @@
                             @csrf
                             <div class="form-group col-md-3">
                                 <label>Nama *</label>
-                                <input type="text" name="name" class="form-control" required maxlength="120">
+                                <input type="text" name="name" class="form-control" required maxlength="120" placeholder="cth. Nama tamu">
                             </div>
                             <div class="form-group col-md-2">
                                 <label>Kategori</label>
@@ -527,15 +527,15 @@
                             </div>
                             <div class="form-group col-md-2">
                                 <label>Grup</label>
-                                <input type="text" name="group_name" class="form-control" maxlength="80">
+                                <input type="text" name="group_name" class="form-control" maxlength="80" placeholder="cth. VIP">
                             </div>
                             <div class="form-group col-md-2">
                                 <label>No. Meja</label>
-                                <input type="text" name="table_number" class="form-control" maxlength="20">
+                                <input type="text" name="table_number" class="form-control" maxlength="20" placeholder="cth. A1">
                             </div>
                             <div class="form-group col-md-2">
                                 <label>Telepon</label>
-                                <input type="text" name="phone" class="form-control" maxlength="20">
+                                <input type="text" name="phone" class="form-control" maxlength="20" placeholder="cth. 0812-3456-7890">
                             </div>
                             <div class="form-group col-md-1">
                                 <button type="submit" class="btn btn-success btn-block"><i class="fas fa-plus"></i></button>
@@ -588,15 +588,15 @@
                             </div>
                             <div class="form-group col-md-3">
                                 <label>Waktu *</label>
-                                <input type="datetime-local" name="meeting_date" class="form-control" required>
+                                <input type="datetime-local" name="meeting_date" class="form-control" required placeholder="cth. tanggal & jam meeting">
                             </div>
                             <div class="form-group col-md-3">
                                 <label>Lokasi</label>
-                                <input type="text" name="location" class="form-control" maxlength="180">
+                                <input type="text" name="location" class="form-control" maxlength="180" placeholder="cth. Tempat kegiatan">
                             </div>
                             <div class="form-group col-md-3">
                                 <label>Agenda</label>
-                                <input type="text" name="agenda" class="form-control" maxlength="255">
+                                <input type="text" name="agenda" class="form-control" maxlength="255" placeholder="cth. Agenda pertemuan">
                             </div>
                             <div class="form-group col-md-1">
                                 <button type="submit" class="btn btn-success btn-block"><i class="fas fa-plus"></i></button>
@@ -657,7 +657,7 @@
                         </div>
                         <div class="form-group col-md-5">
                             <label>Judul (opsional)</label>
-                            <input type="text" name="title" class="form-control" maxlength="180">
+                            <input type="text" name="title" class="form-control" maxlength="180" placeholder="cth. Judul item / kegiatan">
                         </div>
                         <div class="form-group col-md-2">
                             <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-file-signature mr-1"></i> Generate</button>
@@ -707,7 +707,7 @@
                             <div class="form-group col-md-4">
                                 <label>Nama *</label>
                                 <input type="text" name="name" class="form-control" required maxlength="150"
-                                       value="RAB — {{ $client->fullName() }}">
+                                       value="RAB — {{ $client->fullName() }}" placeholder="cth. Nama tamu">
                             </div>
                             <div class="form-group col-md-3">
                                 <label>Jenis</label>

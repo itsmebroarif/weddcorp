@@ -388,7 +388,7 @@
     .md-scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
     /* --------------------------------------------------- Efek ripple */
-    .btn, .nav-sidebar .nav-link, .md-quick, .md-tab, .bottom-nav__item { position: relative; overflow: hidden; }
+    .btn, .nav-sidebar .nav-link, .md-quick, .md-tab, .bottom-nav__item, .md-stat, .bottom-more__item { position: relative; overflow: hidden; }
     .md-ripple {
         position: absolute;
         border-radius: 50%;

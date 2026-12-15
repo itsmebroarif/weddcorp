@@ -22,7 +22,9 @@
 
     @include('partials.theme')
 
-    <style>
+    {{-- data-turbo-track="reload": perubahan CSS ini memaksa Turbo memuat ulang halaman
+         penuh, bukan memakai <style> lama dari sesi SPA yang sudah terbuka. --}}
+    <style data-turbo-track="reload">
         /* ============================================================
            App shell Material 3: top app bar, navigation drawer, konten
            ============================================================ */
@@ -286,6 +288,15 @@
             font-size: .78rem;
             padding: .9rem 24px;
         }
+        .md-footer-inner {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: .35rem 1rem;
+        }
+        .md-footer-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+        .md-footer-version {
+            padding: .1rem .5rem; border-radius: var(--md-radius-full);
+            background: var(--md-surface-container-low); font-size: .68rem; font-weight: 700;
+        }
 
         .md-page-header {
             display: flex;
@@ -412,11 +423,54 @@
 
         .md-section-note { font-size: .74rem; color: var(--md-on-surface-variant); }
 
+        /* -------------------------------------------- Animasi interaksi & transisi halaman */
+        .btn, .md-quick, .md-stat, .bottom-more__item {
+            transition: transform .16s ease, box-shadow .18s ease, border-color .18s ease, background-color .16s ease, color .16s ease;
+        }
+        .form-control, select.form-control {
+            transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+        }
+        ::placeholder { color: #98a2b3 !important; opacity: 1; }
+        @media (hover: hover) {
+            .btn:hover { transform: translateY(-1px); }
+            .md-quick:hover { transform: translateY(-2px); }
+            .md-stat:hover { transform: translateY(-2px); }
+            .bottom-more__item:hover { transform: translateY(-1px); }
+        }
+        .btn:active, .md-quick:active, .md-stat:active, .bottom-more__item:active, .bottom-nav__item:active {
+            transform: scale(.97);
+        }
+        .form-control:focus { transform: translateY(-1px); }
+        /* Aplikasi memakai form inline (tanpa popup): backdrop modal tidak boleh tampil */
+        .modal-backdrop { display: none !important; }
+        /* Pagination: panah kiri/kanan kecil dan konsisten (Bootstrap 4) */
+        .pagination .page-link { font-size: .85rem; line-height: 1; padding: .45rem .65rem; }
+        .pagination .pagination-arrow { font-size: .68rem; display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; }
+        .pagination svg { width: 14px; height: 14px; }
+        .pagination .page-item.active .page-link { background: var(--crm-accent); border-color: var(--crm-accent); }
+        .vendor-new-category-in { animation: vendorNewCategoryIn .28s ease both; }
+        @keyframes vendorNewCategoryIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pageSlideUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .app-main.page-enter { animation: pageSlideUp .45s cubic-bezier(.22,.61,.36,1) both; }
+        @media (prefers-reduced-motion: reduce) {
+            .app-main.page-enter, .vendor-new-category-in { animation: none; }
+            .btn:hover, .md-quick:hover, .md-stat:hover, .bottom-more__item:hover, .form-control:focus { transform: none; }
+        }
+
         /* -------------------------------------------- Bottom nav (mobile) */
-        .bottom-nav { display: none; }
+        .bottom-nav, .bottom-more-sheet, .bottom-more-backdrop { display: none; }
         @media (max-width: 767.98px) {
-            .app-main { padding: 14px 12px 92px; }
-            .main-footer { padding: .8rem 14px 92px; }
+            .app-main { padding: 14px 12px 10px; }
+            /* Ruang bawah footer = tinggi bottom-nav + jarak aman agar teks tidak tertutup */
+            .main-footer { padding: .9rem 14px calc(78px + env(safe-area-inset-bottom, 0px)); }
+            .md-footer-inner { flex-direction: column; align-items: flex-start; gap: .25rem; }
+            .md-footer-meta { font-size: .7rem; }
             .md-page-header__title { font-size: 1.25rem; }
             .md-hero { padding: 1.2rem; border-radius: var(--md-radius); }
             .md-hero__title { font-size: 1.2rem; }
@@ -459,25 +513,28 @@
             #bottom-more-toggle { border: 0; background: transparent; cursor: pointer; }
             #bottom-more-toggle[aria-expanded="true"] { color: var(--md-on-primary-container); background: var(--md-primary-container); }
 
-            /* Panel menu "Lainnya" — lembar bawah di atas bottom nav */
+            /* Panel menu "Lainnya" — lembar bawah di atas bottom nav.
+               Saat tertutup wajib display:none (bukan sekadar visibility) agar
+               tidak pernah bocor sebagai teks di dasar halaman. */
             .bottom-more-backdrop {
-                display: block; position: fixed; inset: 0; z-index: 1028;
+                display: none; position: fixed; inset: 0; z-index: 1028;
                 background: rgba(16, 24, 40, .42);
-                opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility .2s ease;
             }
-            .bottom-more-backdrop.is-open { opacity: 1; visibility: visible; }
+            .bottom-more-backdrop.is-open { display: block; }
             .bottom-more-sheet {
-                display: block; position: fixed; left: 8px; right: 8px;
+                display: none; position: fixed; left: 8px; right: 8px;
                 bottom: calc(64px + env(safe-area-inset-bottom, 0px));
                 z-index: 1031;
                 max-height: min(70vh, 520px); overflow-y: auto; overscroll-behavior: contain;
                 background: var(--md-surface); border: 1px solid var(--md-outline);
                 border-radius: var(--md-radius); box-shadow: 0 12px 32px rgba(16, 24, 40, .18);
                 padding: .4rem .65rem .75rem;
-                opacity: 0; visibility: hidden; transform: translateY(12px);
-                transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
             }
-            .bottom-more-sheet.is-open { opacity: 1; visibility: visible; transform: none; }
+            .bottom-more-sheet.is-open { display: block; animation: bottom-more-in .18s ease; }
+            @keyframes bottom-more-in {
+                from { opacity: 0; transform: translateY(12px); }
+                to { opacity: 1; transform: none; }
+            }
             .bottom-more-sheet__handle {
                 width: 36px; height: 4px; border-radius: var(--md-radius-full);
                 background: var(--md-outline); margin: .2rem auto .55rem;
@@ -504,6 +561,11 @@
                 display: inline-flex; align-items: center; justify-content: center;
                 background: var(--md-surface-container); color: var(--crm-accent); font-size: .85rem;
             }
+        }
+
+        /* Di luar ponsel, bottom nav + panel "Lainnya" tidak boleh tampil sama sekali */
+        @media (min-width: 768px) {
+            .bottom-nav, .bottom-more-sheet, .bottom-more-backdrop { display: none !important; }
         }
 
         /* -------------------------------------------- Responsif tablet & ponsel */
@@ -576,8 +638,13 @@
     </div>
 
     <footer class="main-footer no-print">
-        <strong>WedFlow CRM</strong> — All-in-One Wedding Organizer OS
-        <div class="float-right d-none d-sm-inline-block">v3.0</div>
+        <div class="md-footer-inner">
+            <span><strong>WedFlow CRM</strong> — All-in-One Wedding Organizer OS</span>
+            <span class="md-footer-meta">
+                <span>© {{ date('Y') }} Kafeinarts. Hak cipta dilindungi.</span>
+                <span class="md-footer-version">v3.0</span>
+            </span>
+        </div>
     </footer>
 </div>
 
@@ -673,8 +740,22 @@
             window.setTimeout(restoreSidebarScroll, 400);
         }
 
+        /* ---- animasi masuk halaman: slide-up halus setiap perpindahan (termasuk Turbo) ---- */
+        function animatePageEnter() {
+            var main = document.querySelector('.app-main');
+
+            if (!main) {
+                return;
+            }
+
+            main.classList.remove('page-enter');
+            void main.offsetWidth; // restart animasi
+            main.classList.add('page-enter');
+        }
+
         applySidebarState();
         scheduleSidebarRestore();
+        animatePageEnter();
 
         /* ---- daftarkan listener sekali saja (script ini dievaluasi ulang tiap kunjungan Turbo) ---- */
         if (window.__wedflowSpaBound) {
@@ -682,6 +763,8 @@
             return;
         }
         window.__wedflowSpaBound = true;
+
+        document.addEventListener('turbo:load', animatePageEnter);
 
         /* ---- simpan posisi scroll sidebar saat bergulir / sebelum pindah halaman ---- */
         var sidebarScrollTimer;
@@ -698,6 +781,61 @@
 
         document.addEventListener('turbo:before-visit', rememberSidebarScroll);
         document.addEventListener('turbo:load', scheduleSidebarRestore);
+
+        /* ---- form inline (pengganti popup/modal): tampil-sembunyi tanpa layer hitam ---- */
+        function setInlinePanel(panel, open) {
+            if (!panel) return;
+
+            panel.classList.toggle('d-none', !open);
+
+            var toggle = document.querySelector('[aria-controls="' + panel.id + '"]');
+            if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        document.addEventListener('click', function (event) {
+            var toggle = event.target.closest('[data-inline-toggle]');
+
+            if (toggle) {
+                var panel = document.getElementById(toggle.getAttribute('data-inline-toggle'));
+
+                if (!panel) return;
+
+                var open = panel.classList.contains('d-none');
+                setInlinePanel(panel, open);
+
+                if (open) {
+                    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    var field = panel.querySelector('select, input, textarea');
+                    if (field) field.focus({ preventScroll: true });
+                }
+
+                return;
+            }
+
+            var closer = event.target.closest('[data-inline-close]');
+
+            if (closer) {
+                var panel2 = closer.closest('[data-inline-panel]');
+
+                if (panel2) setInlinePanel(panel2, false);
+            }
+        });
+
+        /* ---- bersihkan sisa backdrop modal Bootstrap (penyebab layer hitam) ---- */
+        function cleanupModalBackdrop() {
+            if (document.querySelector('.modal.show')) {
+                return;
+            }
+
+            document.querySelectorAll('.modal-backdrop').forEach(function (el) { el.remove(); });
+            document.body.classList.remove('modal-open');
+            document.body.style.removeProperty('overflow');
+            document.body.style.removeProperty('padding-right');
+        }
+
+        document.addEventListener('turbo:load', cleanupModalBackdrop);
+        document.addEventListener('turbo:before-render', cleanupModalBackdrop);
+        cleanupModalBackdrop();
 
         /* ---- Menu "Lainnya" di bottom nav (mobile) ---- */
         function closeBottomMore() {
@@ -764,7 +902,7 @@
         document.addEventListener('pointerdown', function (event) {
             if (event.pointerType === 'mouse' && event.button !== 0) return;
 
-            var target = event.target.closest('.btn, .nav-sidebar .nav-link, .md-icon-btn, .md-quick, .bottom-nav__item');
+            var target = event.target.closest('.btn, .nav-sidebar .nav-link, .md-icon-btn, .md-quick, .bottom-nav__item, .md-stat, .bottom-more__item, .nav-tabs .nav-link');
             if (!target || target.classList.contains('disabled') || target.hasAttribute('disabled')) return;
 
             var rect = target.getBoundingClientRect();

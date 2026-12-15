@@ -9,6 +9,7 @@ use App\Modules\Vendors\Models\Vendor;
 use App\Modules\Vendors\Models\VendorCategory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -54,9 +55,13 @@ class VendorController extends Controller
 
     public function store(StoreVendorRequest $request): RedirectResponse
     {
-        Vendor::create($request->validated());
+        [$data, $category] = $this->prepareVendorData($request->validated());
 
-        session()->flash('success', 'Vendor berhasil ditambahkan.');
+        Vendor::create($data);
+
+        session()->flash('success', $category !== null && $category->wasRecentlyCreated
+            ? 'Vendor berhasil ditambahkan. Kategori baru “'.$category->name.'” ikut ditambahkan.'
+            : 'Vendor berhasil ditambahkan.');
 
         return redirect()->route('vendors.index');
     }
@@ -73,11 +78,55 @@ class VendorController extends Controller
 
     public function update(Vendor $vendor, UpdateVendorRequest $request): RedirectResponse
     {
-        $vendor->update($request->validated());
+        [$data, $category] = $this->prepareVendorData($request->validated());
 
-        session()->flash('success', 'Vendor berhasil diperbarui.');
+        $vendor->update($data);
+
+        session()->flash('success', $category !== null && $category->wasRecentlyCreated
+            ? 'Vendor berhasil diperbarui. Kategori baru “'.$category->name.'” ikut ditambahkan.'
+            : 'Vendor berhasil diperbarui.');
 
         return redirect()->route('vendors.index');
+    }
+
+    /**
+     * Ubah input form menjadi data vendor: opsi "__new__" pada kategori
+     * diterjemahkan menjadi kategori baru (firstOrCreate berdasarkan slug).
+     *
+     * @param  array<string, mixed>  $validated
+     * @return array{0: array<string, mixed>, 1: ?VendorCategory}
+     */
+    private function prepareVendorData(array $validated): array
+    {
+        $newCategoryName = $validated['new_category_name'] ?? null;
+        unset($validated['new_category_name']);
+
+        $category = null;
+
+        if (is_string($newCategoryName) && trim($newCategoryName) !== '') {
+            $category = $this->categoryFromNewName($newCategoryName);
+            $validated['vendor_category_id'] = $category->id;
+        }
+
+        return [$validated, $category];
+    }
+
+    private function categoryFromNewName(string $name): VendorCategory
+    {
+        $name = trim($name);
+        $slug = Str::slug($name);
+
+        if ($slug === '') {
+            $slug = 'kategori-'.substr(hash('sha256', $name), 0, 8);
+        }
+
+        return VendorCategory::firstOrCreate(
+            ['slug' => $slug],
+            [
+                'name' => $name,
+                'sort_order' => (int) (VendorCategory::query()->max('sort_order') ?? 0) + 1,
+            ],
+        );
     }
 
     public function destroy(Vendor $vendor): RedirectResponse

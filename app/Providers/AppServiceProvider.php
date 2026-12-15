@@ -16,6 +16,7 @@ use App\Modules\Payments\Events\PaymentRecorded;
 use App\Modules\Payments\Listeners\NotifyPaymentRecorded;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -41,6 +42,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Pagination memakai view Bootstrap 4 (AdminLTE) — bukan Tailwind bawaan,
+        // yang ikon SVG-nya tampil raksasa karena tidak ada CSS Tailwind.
+        Paginator::useBootstrapFour();
+
         $this->registerGates();
         $this->registerRateLimiters();
         $this->registerListeners();

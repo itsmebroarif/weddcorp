@@ -20,20 +20,20 @@
 
         <div class="form-group">
             <label for="description">Keterangan</label>
-            <textarea id="description" name="description" rows="3" class="form-control" maxlength="2000">{{ old('description', $item?->description) }}</textarea>
+            <textarea id="description" name="description" rows="3" class="form-control" maxlength="2000" placeholder="Tulis keterangan singkat di sini …">{{ old('description', $item?->description) }}</textarea>
         </div>
 
         <div class="form-row">
             <div class="form-group col-md-6">
                 <label for="scheduled_at">Jadwal</label>
                 <input type="datetime-local" id="scheduled_at" name="scheduled_at" class="form-control"
-                       value="{{ old('scheduled_at', $item?->scheduled_at?->format('Y-m-d\TH:i')) }}">
+                       value="{{ old('scheduled_at', $item?->scheduled_at?->format('Y-m-d\TH:i')) }}" placeholder="cth. tanggal & jam agenda">
                 <small class="text-muted">Diatur agar agenda mudah dipantau di papan Kanban.</small>
             </div>
             <div class="form-group col-md-6">
                 <label for="location">Lokasi</label>
                 <input type="text" id="location" name="location" class="form-control" maxlength="160"
-                       value="{{ old('location', $item?->location) }}">
+                       value="{{ old('location', $item?->location) }}" placeholder="cth. Gedung Sasana Kriya, TMII">
             </div>
         </div>
 
@@ -63,7 +63,7 @@
             <div class="form-group col-md-4">
                 <label for="sort_order">Urutan</label>
                 <input type="number" id="sort_order" name="sort_order" class="form-control" min="0" max="9999"
-                       value="{{ old('sort_order', $item?->sort_order ?? 0) }}">
+                       value="{{ old('sort_order', $item?->sort_order ?? 0) }}" placeholder="cth. 1">
             </div>
         </div>
 

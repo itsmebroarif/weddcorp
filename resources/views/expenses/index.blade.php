@@ -39,11 +39,11 @@
             </div>
             <div class="form-group col-md-3">
                 <label for="date_from">Dari Tanggal</label>
-                <input type="date" id="date_from" name="date_from" class="form-control" value="{{ $filters['date_from'] ?? '' }}">
+                <input type="date" id="date_from" name="date_from" class="form-control" value="{{ $filters['date_from'] ?? '' }}" placeholder="Dari tanggal">
             </div>
             <div class="form-group col-md-3">
                 <label for="date_to">Sampai</label>
-                <input type="date" id="date_to" name="date_to" class="form-control" value="{{ $filters['date_to'] ?? '' }}">
+                <input type="date" id="date_to" name="date_to" class="form-control" value="{{ $filters['date_to'] ?? '' }}" placeholder="Sampai tanggal">
             </div>
             <div class="form-group col-md-2">
                 <button type="submit" class="btn btn-secondary btn-block"><i class="fas fa-filter mr-1"></i> Filter</button>

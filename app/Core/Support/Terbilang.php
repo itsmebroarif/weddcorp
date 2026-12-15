@@ -42,9 +42,10 @@ final class Terbilang
         }
 
         if ($value < 100) {
-            $tens = self::chunk((int) floor($value / 10) * 10);
+            $tens = self::ONES[(int) floor($value / 10)].' puluh';
+            $rest = $value % 10;
 
-            return trim($tens.' '.self::ONES[$value % 10]);
+            return trim($tens.($rest > 0 ? ' '.self::ONES[$rest] : ''));
         }
 
         if ($value < 200) {

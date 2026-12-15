@@ -48,6 +48,16 @@ test('super admin melihat pintasan Reset Data di panel Lainnya', function () {
         ->assertSee('Reset Data');
 });
 
+test('footer menampilkan copyright Kafeinarts dan panel Lainnya tertutup secara default', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('dashboard.index'))
+        ->assertOk()
+        ->assertSee('© '.now()->year.' Kafeinarts. Hak cipta dilindungi.')
+        ->assertSee('data-turbo-track="reload"', false)
+        ->assertSee('.bottom-nav, .bottom-more-sheet, .bottom-more-backdrop { display: none; }', false)
+        ->assertSee('.bottom-more-sheet.is-open { display: block;', false);
+});
+
 test('lonceng navigasi bawah menampilkan jumlah notifikasi belum dibaca', function () {
     NotificationLog::factory()->count(3)->unread()->create();
 

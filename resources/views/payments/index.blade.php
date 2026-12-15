@@ -13,12 +13,80 @@
                 <a href="{{ route('expenses.index') }}" class="btn btn-outline-secondary">
                     <i class="fas fa-receipt mr-1"></i> Pengeluaran
                 </a>
-                <button class="btn btn-primary" data-toggle="modal" data-target="#recordPaymentModal">
+                <button type="button" class="btn btn-primary" data-inline-toggle="record-payment-form"
+                        aria-expanded="{{ $errors->any() ? 'true' : 'false' }}" aria-controls="record-payment-form">
                     <i class="fas fa-plus mr-1"></i> Catat Pembayaran
                 </button>
             </div>
         @endcan
     </div>
+
+    {{-- Form catat pembayaran (inline, tanpa popup) --}}
+    @can('payments.manage')
+        <div class="card card-body mb-3 {{ $errors->any() ? '' : 'd-none' }}" id="record-payment-form" data-inline-panel>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="fas fa-plus-circle mr-1 text-primary"></i> Catat Pembayaran</h5>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-inline-close aria-label="Tutup form pembayaran">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form action="{{ route('payments.store') }}" method="POST">
+                @csrf
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label for="client_id">Klien *</label>
+                        <select id="client_id" name="client_id" class="form-control" required>
+                            <option value="">Pilih klien…</option>
+                            @foreach ($clients ?? [] as $client)
+                                <option value="{{ $client->id }}" @selected((string) old('client_id') === (string) $client->id)>{{ $client->fullName() }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="payment_term_id">Termin</label>
+                        <select id="payment_term_id" name="payment_term_id" class="form-control">
+                            <option value="">— Tanpa termin —</option>
+                            @foreach (old('payment_term_id') ? \App\Modules\Payments\Models\PaymentTerm::query()->where('client_id', old('client_id'))->orderBy('sequence')->get() : [] as $term)
+                                <option value="{{ $term->id }}" @selected((string) old('payment_term_id') === (string) $term->id)>
+                                    {{ $term->label }} — {{ \App\Core\Support\Rupiah::format($term->amount) }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-md-3">
+                        <label for="amount">Nominal *</label>
+                        <input type="number" id="amount" name="amount" class="form-control" min="1" required value="{{ old('amount') }}" placeholder="cth. 5000000">
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label for="method">Metode</label>
+                        <select id="method" name="method" class="form-control">
+                            @foreach (\App\Core\Enums\PaymentMethod::cases() as $method)
+                                <option value="{{ $method->value }}" @selected(old('method', \App\Core\Enums\PaymentMethod::Transfer->value) === $method->value)>{{ $method->label() }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label for="paid_at">Tanggal *</label>
+                        <input type="date" id="paid_at" name="paid_at" class="form-control" value="{{ old('paid_at', now()->toDateString()) }}" placeholder="cth. tanggal pembayaran">
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label for="bank_account">Rekening Tujuan</label>
+                        <input type="text" id="bank_account" name="bank_account" class="form-control" maxlength="80" value="{{ old('bank_account') }}" placeholder="cth. BCA 1234567890">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="notes">Catatan</label>
+                    <textarea id="notes" name="notes" rows="2" class="form-control" placeholder="Tulis catatan tambahan di sini …">{{ old('notes') }}</textarea>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-outline-secondary" data-inline-close>Batal</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Simpan Pembayaran</button>
+                </div>
+            </form>
+        </div>
+    @endcan
 
     {{-- KPI --}}
     <div class="row mb-3">
@@ -73,11 +141,11 @@
             </div>
             <div class="form-group col-md-2">
                 <label for="date_from">Dari Tanggal</label>
-                <input type="date" id="date_from" name="date_from" class="form-control" value="{{ $filters['date_from'] ?? '' }}">
+                <input type="date" id="date_from" name="date_from" class="form-control" value="{{ $filters['date_from'] ?? '' }}" placeholder="Dari tanggal">
             </div>
             <div class="form-group col-md-2">
                 <label for="date_to">Sampai</label>
-                <input type="date" id="date_to" name="date_to" class="form-control" value="{{ $filters['date_to'] ?? '' }}">
+                <input type="date" id="date_to" name="date_to" class="form-control" value="{{ $filters['date_to'] ?? '' }}" placeholder="Sampai tanggal">
             </div>
             <div class="form-group col-md-1">
                 <button type="submit" class="btn btn-secondary btn-block"><i class="fas fa-filter"></i></button>
@@ -152,67 +220,4 @@
         @endif
     </div>
 
-    {{-- Modal catat pembayaran --}}
-    @can('payments.manage')
-        <div class="modal fade" id="recordPaymentModal" tabindex="-1" role="dialog">
-            <div class="modal-dialog" role="document">
-                <form action="{{ route('payments.store') }}" method="POST" class="modal-content">
-                    @csrf
-                    <div class="modal-header">
-                        <h5 class="modal-title">Catat Pembayaran</h5>
-                        <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="form-group">
-                            <label for="client_id">Klien *</label>
-                            <select id="client_id" name="client_id" class="form-control" required>
-                                <option value="">Pilih klien…</option>
-                                @foreach ($clients ?? [] as $client)
-                                    <option value="{{ $client->id }}">{{ $client->fullName() }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="payment_term_id">Termin</label>
-                            <select id="payment_term_id" name="payment_term_id" class="form-control">
-                                <option value="">— Tanpa termin —</option>
-                            </select>
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group col-md-6">
-                                <label for="amount">Nominal *</label>
-                                <input type="number" id="amount" name="amount" class="form-control" min="1" required value="0">
-                            </div>
-                            <div class="form-group col-md-6">
-                                <label for="method">Metode</label>
-                                <select id="method" name="method" class="form-control">
-                                    @foreach (\App\Core\Enums\PaymentMethod::cases() as $method)
-                                        <option value="{{ $method->value }}">{{ $method->label() }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group col-md-6">
-                                <label for="paid_at">Tanggal *</label>
-                                <input type="date" id="paid_at" name="paid_at" class="form-control" value="{{ now()->toDateString() }}">
-                            </div>
-                            <div class="form-group col-md-6">
-                                <label for="bank_account">Rekening Tujuan</label>
-                                <input type="text" id="bank_account" name="bank_account" class="form-control" maxlength="80">
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label for="notes">Catatan</label>
-                            <textarea id="notes" name="notes" rows="2" class="form-control"></textarea>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Simpan</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    @endcan
 @endsection

@@ -27,7 +27,8 @@
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <strong>Item Paket ({{ $package->items->count() ?? 0 }})</strong>
                     @can('packages.manage')
-                        <button class="btn btn-sm btn-primary" data-toggle="modal" data-target="#addItemModal">
+                        <button type="button" class="btn btn-sm btn-primary" data-inline-toggle="package-items-form-panel"
+                                aria-expanded="{{ $errors->any() ? 'true' : 'false' }}" aria-controls="package-items-form-panel">
                             <i class="fas fa-plus mr-1"></i> Kelola Item
                         </button>
                     @endcan
@@ -99,19 +100,19 @@
         </div>
     </div>
 
-    {{-- Modal kelola item --}}
+    {{-- Form kelola item (inline, tanpa popup) --}}
     @can('packages.manage')
-        <form action="{{ route('packages.items.save', $package) }}" method="POST" id="items-form">
-            @csrf
-            @method('PUT')
-            <div class="modal fade" id="addItemModal" tabindex="-1" role="dialog">
-                <div class="modal-dialog modal-lg" role="document">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">Kelola Item — {{ $package->name }}</h5>
-                            <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
-                        </div>
-                        <div class="modal-body">
+        <div class="card mb-3 {{ $errors->any() ? '' : 'd-none' }}" id="package-items-form-panel" data-inline-panel>
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong><i class="fas fa-layer-group mr-1 text-primary"></i> Kelola Item — {{ $package->name }}</strong>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-inline-close aria-label="Tutup form item">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form action="{{ route('packages.items.save', $package) }}" method="POST" id="items-form">
+                @csrf
+                @method('PUT')
+                <div class="card-body">
                             <p class="text-muted small">Pilih service item beserta qty-nya. Harga kosong = memakai harga jual master.</p>
                             <div id="item-rows">
                                 @forelse ($package->items ?? [] as $item)
@@ -181,14 +182,12 @@
                                 <strong id="total-selling" class="text-primary">Rp 0</strong>
                             </div>
                         </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
-                            <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Simpan Item</button>
-                        </div>
-                    </div>
+                <div class="card-footer d-flex justify-content-between align-items-center">
+                    <button type="button" class="btn btn-secondary" data-inline-close>Batal</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Simpan Item</button>
                 </div>
-            </div>
-        </form>
+            </form>
+        </div>
     @endcan
 @endsection
 

@@ -30,39 +30,39 @@
                     <div class="form-group col-md-6">
                         <label for="company_name">Nama Perusahaan *</label>
                         <input type="text" id="company_name" name="company[company_name]" class="form-control"
-                               value="{{ old('company.company_name', $settings['company']['company_name']['value'] ?? '') }}">
+                               value="{{ old('company.company_name', $settings['company']['company_name']['value'] ?? '') }}" placeholder="cth. PT / CV Nama Perusahaan Anda">
                     </div>
                     <div class="form-group col-md-3">
                         <label for="company_phone">Telepon</label>
                         <input type="text" id="company_phone" name="company[company_phone]" class="form-control"
-                               value="{{ old('company.company_phone', $settings['company']['company_phone']['value'] ?? '') }}">
+                               value="{{ old('company.company_phone', $settings['company']['company_phone']['value'] ?? '') }}" placeholder="cth. 021-555-1234 atau 0812-3456-7890">
                     </div>
                     <div class="form-group col-md-3">
                         <label for="company_email">Email</label>
                         <input type="email" id="company_email" name="company[company_email]" class="form-control"
-                               value="{{ old('company.company_email', $settings['company']['company_email']['value'] ?? '') }}">
+                               value="{{ old('company.company_email', $settings['company']['company_email']['value'] ?? '') }}" placeholder="cth. halo@perusahaan.com">
                     </div>
                 </div>
                 <div class="form-group">
                     <label for="company_address">Alamat</label>
-                    <textarea id="company_address" name="company[company_address]" rows="2" class="form-control">{{ old('company.company_address', $settings['company']['company_address']['value'] ?? '') }}</textarea>
+                    <textarea id="company_address" name="company[company_address]" rows="2" class="form-control" placeholder="cth. Jl. Nama Jalan No. 12, Kota">{{ old('company.company_address', $settings['company']['company_address']['value'] ?? '') }}</textarea>
                 </div>
                 <h6 class="text-muted border-bottom pb-1">Rekening Perusahaan</h6>
                 <div class="form-row">
                     <div class="form-group col-md-4">
                         <label for="company_bank_name">Nama Bank</label>
                         <input type="text" id="company_bank_name" name="company[company_bank_name]" class="form-control"
-                               value="{{ old('company.company_bank_name', $settings['company']['company_bank_name']['value'] ?? '') }}">
+                               value="{{ old('company.company_bank_name', $settings['company']['company_bank_name']['value'] ?? '') }}" placeholder="cth. BCA">
                     </div>
                     <div class="form-group col-md-4">
                         <label for="company_bank_account">No. Rekening</label>
                         <input type="text" id="company_bank_account" name="company[company_bank_account]" class="form-control"
-                               value="{{ old('company.company_bank_account', $settings['company']['company_bank_account']['value'] ?? '') }}">
+                               value="{{ old('company.company_bank_account', $settings['company']['company_bank_account']['value'] ?? '') }}" placeholder="cth. 1234567890">
                     </div>
                     <div class="form-group col-md-4">
                         <label for="company_bank_holder">Nama Pemilik</label>
                         <input type="text" id="company_bank_holder" name="company[company_bank_holder]" class="form-control"
-                               value="{{ old('company.company_bank_holder', $settings['company']['company_bank_holder']['value'] ?? '') }}">
+                               value="{{ old('company.company_bank_holder', $settings['company']['company_bank_holder']['value'] ?? '') }}" placeholder="cth. Atas nama perusahaan">
                     </div>
                 </div>
                 <div class="form-group">

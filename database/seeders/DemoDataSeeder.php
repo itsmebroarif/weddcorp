@@ -330,6 +330,21 @@ class DemoDataSeeder extends Seeder
             ['name' => 'Rias Pengantin & Busana', 'sku' => 'ATT-002', 'category' => 'Attire', 'unit' => ServiceUnit::Paket, 'cost' => 8_000_000, 'selling' => 12_500_000, 'vendor' => null],
             ['name' => 'Souvenir 500 pcs', 'sku' => 'SOU-001', 'category' => 'Souvenir', 'unit' => ServiceUnit::Unit, 'cost' => 5_000_000, 'selling' => 8_000_000, 'vendor' => null],
             ['name' => 'Sultan & Dokumen Pernikahan', 'sku' => 'LAIN-001', 'category' => 'Lainnya', 'unit' => ServiceUnit::Paket, 'cost' => 2_000_000, 'selling' => 3_500_000, 'vendor' => null],
+            // Item layanan tambahan dari rincian paket vivace.id (diperiksa 15 Des 2026).
+            ['name' => 'Koordinator Acara Profesional', 'sku' => 'WO-001', 'category' => 'Wedding Organizer', 'unit' => ServiceUnit::Paket, 'cost' => 8_000_000, 'selling' => 12_000_000, 'vendor' => null],
+            ['name' => 'Buku Pernikahan Custom', 'sku' => 'WO-002', 'category' => 'Wedding Organizer', 'unit' => ServiceUnit::Paket, 'cost' => 500_000, 'selling' => 1_500_000, 'vendor' => null],
+            ['name' => 'Konsultasi Onsite Privat & Pencatatan Sipil', 'sku' => 'WO-003', 'category' => 'Wedding Organizer', 'unit' => ServiceUnit::Paket, 'cost' => 1_000_000, 'selling' => 2_500_000, 'vendor' => null],
+            ['name' => 'Usher Kotak Angpao & Wedding Content Creator', 'sku' => 'WO-004', 'category' => 'Wedding Organizer', 'unit' => ServiceUnit::Paket, 'cost' => 2_000_000, 'selling' => 3_500_000, 'vendor' => null],
+            ['name' => 'Gaun Pengantin Eksklusif, Gaun Ibu & Bridesmaid', 'sku' => 'ATT-003', 'category' => 'Attire', 'unit' => ServiceUnit::Paket, 'cost' => 20_000_000, 'selling' => 35_000_000, 'vendor' => null],
+            ['name' => 'Jas Pengantin Pria Custom', 'sku' => 'ATT-004', 'category' => 'Attire', 'unit' => ServiceUnit::Paket, 'cost' => 6_000_000, 'selling' => 10_000_000, 'vendor' => null],
+            ['name' => 'Busana Sangjit, Cheongsam & Changsan', 'sku' => 'ATT-005', 'category' => 'Attire', 'unit' => ServiceUnit::Paket, 'cost' => 3_000_000, 'selling' => 6_000_000, 'vendor' => null],
+            ['name' => 'Foto Prewedding Studio & Outdoor', 'sku' => 'DOC-003', 'category' => 'Dokumentasi', 'unit' => ServiceUnit::Paket, 'cost' => 5_000_000, 'selling' => 9_000_000, 'vendor' => 'dokumentasi'],
+            ['name' => 'Same Day Edit Video Pernikahan', 'sku' => 'DOC-004', 'category' => 'Dokumentasi', 'unit' => ServiceUnit::Paket, 'cost' => 4_000_000, 'selling' => 8_000_000, 'vendor' => 'dokumentasi'],
+            ['name' => 'Backdrop Sangjit Custom 4 x 2,5 m', 'sku' => 'DEC-003', 'category' => 'Decoration', 'unit' => ServiceUnit::Paket, 'cost' => 2_500_000, 'selling' => 5_000_000, 'vendor' => 'dekorasi'],
+            ['name' => 'Kue Pengantin Bertingkat', 'sku' => 'DEC-004', 'category' => 'Decoration', 'unit' => ServiceUnit::Unit, 'cost' => 3_000_000, 'selling' => 6_000_000, 'vendor' => 'dekorasi'],
+            ['name' => 'Penyanyi, Keyboard & Saksofon', 'sku' => 'ENT-004', 'category' => 'Entertainment', 'unit' => ServiceUnit::Paket, 'cost' => 5_000_000, 'selling' => 9_000_000, 'vendor' => 'entertainment'],
+            ['name' => 'Make Up Artist Pengantin & Ibu', 'sku' => 'MUA-001', 'category' => 'Rias', 'unit' => ServiceUnit::Paket, 'cost' => 4_000_000, 'selling' => 7_500_000, 'vendor' => null],
+            ['name' => 'Fotografer Sangjit 3 Jam + Edit Tanpa Batas', 'sku' => 'DOC-005', 'category' => 'Dokumentasi', 'unit' => ServiceUnit::Paket, 'cost' => 1_500_000, 'selling' => 3_000_000, 'vendor' => 'dokumentasi'],
         ];
 
         foreach ($catalog as $item) {
@@ -356,15 +371,16 @@ class DemoDataSeeder extends Seeder
 
     private function seedPackages(): void
     {
-        // Katalog produk diambil dari https://vivace.id/ (nama & harga jual).
+        // Katalog produk diambil dari https://vivace.id/ (nama, harga "Mulai dari",
+        // dan rincian cakupan per paket — diperiksa 15 Des 2026).
         $packages = [
-            ['name' => 'Half Day — Wedding Organizer', 'slug' => 'half-day-wedding-organizer', 'price' => 14_888_000, 'items' => ['ENT-001', 'DEC-002', 'LAIN-001'], 'description' => 'Paket Wedding Organizer setengah hari.'],
-            ['name' => 'Full Day — Wedding Organizer', 'slug' => 'full-day-wedding-organizer', 'price' => 29_888_000, 'items' => ['DOC-001', 'ENT-001', 'DEC-002', 'SOU-001', 'LAIN-001'], 'description' => 'Paket Wedding Organizer sehari penuh.'],
-            ['name' => '9 Months Journey — Wedding Planner', 'slug' => '9-months-journey-wedding-planner', 'price' => 43_888_000, 'items' => ['DOC-001', 'ENT-001', 'DEC-001', 'LAIN-001'], 'description' => 'Pendampingan perencanaan pernikahan selama 9 bulan.'],
-            ['name' => 'Majestic Love', 'slug' => 'majestic-love', 'price' => 169_888_000, 'items' => ['VEN-001', 'CAT-001', 'DOC-001', 'DEC-001', 'ENT-002', 'ATT-002', 'SOU-001'], 'description' => 'Paket pernikahan lengkap Majestic Love.'],
-            ['name' => 'Vivace Signature', 'slug' => 'vivace-signature', 'price' => 248_888_000, 'items' => ['VEN-001', 'CAT-001', 'DOC-001', 'DOC-002', 'DEC-001', 'ENT-002', 'ENT-003', 'ATT-001', 'ATT-002', 'SOU-001', 'TRA-001'], 'description' => 'Paket pernikahan signature Vivace.'],
-            ['name' => 'Dynasty — Sangjit Package', 'slug' => 'dynasty-sangjit-package', 'price' => 9_888_000, 'items' => ['DEC-002', 'LAIN-001'], 'description' => 'Paket Sangjit Dynasty.'],
-            ['name' => 'Heritage — Sangjit Package', 'slug' => 'heritage-sangjit-package', 'price' => 12_888_000, 'items' => ['DEC-002', 'LAIN-001', 'SOU-001', 'ENT-001'], 'description' => 'Paket Sangjit Heritage.'],
+            ['name' => 'Half Day — Wedding Organizer', 'slug' => 'half-day-wedding-organizer', 'price' => 14_888_000, 'items' => ['WO-001', 'WO-002', 'WO-003', 'ENT-001'], 'description' => 'Mulai dari IDR 14.888.000. 10 jam layanan khusus di hari perayaan, 7 koordinator acara profesional, buku pernikahan custom, pengaturan teknis onsite menyeluruh, untuk maksimal 500 tamu (standing party). Termasuk koordinasi online tanpa batas, akses properti premium VWP, konsultasi onsite privat, dan pencatatan sipil.'],
+            ['name' => 'Full Day — Wedding Organizer', 'slug' => 'full-day-wedding-organizer', 'price' => 29_888_000, 'items' => ['WO-001', 'WO-002', 'WO-003', 'WO-004', 'ENT-001'], 'description' => 'Mulai dari IDR 29.888.000. 20 jam layanan khusus di hari perayaan, 10 koordinator acara profesional, buku pernikahan custom, layanan untuk maksimal 500 tamu (standing party), serta 2 usher kotak angpao & wedding content creator. Termasuk koordinasi online tanpa batas, pengaturan teknis onsite, akses properti premium VWP, konsultasi onsite privat, dan pencatatan sipil.'],
+            ['name' => '9 Months Journey — Wedding Planner', 'slug' => '9-months-journey-wedding-planner', 'price' => 43_888_000, 'items' => ['WO-001', 'WO-002', 'WO-003', 'WO-004', 'DOC-001'], 'description' => 'Mulai dari IDR 43.888.000. Timeline persiapan pernikahan selama 9 bulan, mood board impian, penyusunan buku keuangan sejak awal, follow-up vendor & lembar pengecekan, sudah termasuk layanan & benefit Wedding Organizer, pengingat checklist, pencatatan sipil, 2 usher kotak angpao, wedding content creator, layanan check-in tamu, antar-jemput perlengkapan, serta MC & 2 kru untuk hari lamaran/sangjit (S&K).'],
+            ['name' => 'Majestic Love', 'slug' => 'majestic-love', 'price' => 169_888_000, 'items' => ['WO-001', 'ATT-003', 'ATT-004', 'DEC-001', 'DEC-004', 'DOC-003', 'DOC-001', 'TRA-001', 'ENT-004', 'MUA-001'], 'description' => 'Mulai dari IDR 169.888.000. Paket all-in-one: Wedding Planner & Organizer (direktur proyek, manajer proyek & 9 koordinator, persiapan 9 bulan), 1 gaun pengantin eksklusif (atau gaun prewedding/cheongsam), 2 gaun ibu, 2 gaun bridesmaid, 1 setelan jas pengantin pria custom, dekorasi lengkap & kue pengantin 3 tingkat + 3 kue keluarga, foto prewedding studio & outdoor plus hari-H (2 fotografer & 2 videografer), mobil pengantin Alphard dengan sopir & dekorasi, hiburan (MC, penyanyi, keyboard & saksofon), serta MUA untuk pengantin & 2 ibu.'],
+            ['name' => 'Vivace Signature', 'slug' => 'vivace-signature', 'price' => 248_888_000, 'items' => ['WO-001', 'ATT-003', 'ATT-004', 'DEC-001', 'DEC-004', 'DOC-003', 'DOC-001', 'DOC-004', 'TRA-001', 'ENT-004', 'ENT-002', 'MUA-001'], 'description' => 'Mulai dari IDR 248.888.000. Paket signature all-in-one: Wedding Planner & Organizer oleh Yohan Chris (direktur proyek, manajer proyek, administrasi & 9 koordinator), 1 gaun pengantin eksklusif (atau gaun prewedding/cheongsam), 2 gaun ibu, 2 gaun bridesmaid, jas pengantin pria custom lengkap dengan fitting home service, dekorasi lengkap & kue pengantin 5 tingkat + 8 kue keluarga, foto prewedding studio & outdoor plus hari-H dengan same day edit, mobil pengantin Alphard dengan sopir & dekorasi, hiburan lengkap (MC, 2 penyanyi, bass, drum, keyboard & saksofon), serta MUA untuk pengantin & 2 ibu.'],
+            ['name' => 'Dynasty — Sangjit Package', 'slug' => 'dynasty-sangjit-package', 'price' => 9_888_000, 'items' => ['DEC-003', 'DEC-002', 'DOC-005', 'ENT-001'], 'description' => 'IDR 9.888.000 net. Backdrop sangjit custom 4 x 2,5 m, 2 standing flower + lighting, fotografer 3 jam + edit tanpa batas, MC profesional, sangjit organizer + 2 kru, shuangxi besar + 10 standing baki emas, 8 baki akrilik premium + 2 keranjang buah, label custom, konten video story Instagram, dan briefing keluarga 30 menit sebelum acara.'],
+            ['name' => 'Heritage — Sangjit Package', 'slug' => 'heritage-sangjit-package', 'price' => 12_888_000, 'items' => ['DEC-003', 'DEC-002', 'DOC-005', 'ENT-001', 'ATT-005'], 'description' => 'IDR 12.888.000 net. Semua isi Dynasty, ditambah busana sangjit untuk pria & wanita, cheongsam lengkap dengan aksesoris rambut & kipas/lampion sangjit, serta changsan untuk mempelai pria.'],
         ];
 
         foreach ($packages as $definition) {
@@ -382,6 +398,7 @@ class DemoDataSeeder extends Seeder
 
             $cost = 0;
             $sort = 1;
+            $itemIds = [];
 
             foreach ($definition['items'] as $sku) {
                 $item = $this->serviceItems[$sku] ?? null;
@@ -390,17 +407,28 @@ class DemoDataSeeder extends Seeder
                     continue;
                 }
 
+                $itemIds[] = $item->id;
+
                 PackageItem::firstOrCreate(
                     ['package_id' => $package->id, 'service_item_id' => $item->id],
-                    ['qty' => 1, 'custom_price' => null, 'sort_order' => $sort++],
+                    ['qty' => 1, 'custom_price' => null, 'sort_order' => $sort],
                 );
+
+                $package->items()
+                    ->where('service_item_id', $item->id)
+                    ->update(['sort_order' => $sort++]);
 
                 $cost += (float) $item->cost_price;
             }
 
+            // Buang item lama yang tidak lagi menjadi bagian paket ini (idempoten saat re-seed).
+            $package->items()->whereNotIn('service_item_id', $itemIds)->delete();
+
             $package->update([
                 'cost_price' => $cost,
                 'selling_price' => $definition['price'],
+                'description' => $definition['description'],
+                'is_active' => true,
             ]);
 
             $this->packages[$definition['slug']] = $package->fresh();

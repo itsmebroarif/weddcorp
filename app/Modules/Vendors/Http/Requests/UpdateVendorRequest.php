@@ -19,7 +19,11 @@ class UpdateVendorRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'vendor_category_id' => ['nullable', 'integer', Rule::exists('vendor_categories', 'id')],
+            'vendor_category_id' => [
+                'nullable',
+                Rule::when($this->input('vendor_category_id') !== '__new__', ['integer', Rule::exists('vendor_categories', 'id')]),
+            ],
+            'new_category_name' => ['required_if:vendor_category_id,__new__', 'nullable', 'string', 'max:80'],
             'name' => ['required', 'string', 'max:120'],
             'contact_person' => ['nullable', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:20'],
@@ -43,6 +47,7 @@ class UpdateVendorRequest extends FormRequest
     {
         return [
             'vendor_category_id.exists' => 'Kategori vendor tidak ditemukan.',
+            'new_category_name.required_if' => 'Nama kategori baru wajib diisi bila memilih opsi Yang Lainnya.',
             'name.required' => 'Nama vendor wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'rating.max' => 'Rating maksimal 5.',
