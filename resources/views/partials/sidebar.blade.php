@@ -6,7 +6,7 @@
 @endphp
 
 {{-- sidebar-no-expand: AdminLTE tidak boleh membuka drawer saat di-hover --}}
-<aside class="main-sidebar sidebar-no-expand {{ $appearance->sidebarSkin() }}">
+<aside class="main-sidebar sidebar-no-expand {{ $appearance->sidebarSkin() }}" id="app-sidebar">
     <a href="{{ route('dashboard.index') }}" class="brand-link">
         <span class="md-brand-mark">W</span>
         <span class="md-brand-copy">

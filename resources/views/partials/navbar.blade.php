@@ -5,9 +5,9 @@
     $initial = $user ? mb_strtoupper(mb_substr($user->name, 0, 1)) : '?';
 @endphp
 
-<nav class="main-header navbar navbar-expand navbar-white navbar-light md-appbar">
+<nav class="main-header navbar navbar-expand navbar-white navbar-light fixed-top md-appbar" aria-label="Bar navigasi atas">
     <div class="md-appbar__left">
-        <button type="button" class="md-icon-btn" data-widget="pushmenu" aria-label="Buka atau tutup menu">
+        <button type="button" class="md-icon-btn" data-widget="pushmenu" aria-label="Buka atau tutup menu" aria-expanded="false" aria-controls="app-sidebar">
             <i class="fas fa-bars"></i>
         </button>
 
@@ -18,7 +18,7 @@
 
         <span class="md-appbar__crumb">
             <i class="fas fa-chevron-right" style="font-size:.55rem; opacity:.55;"></i>
-            {{ $pageTitle }}
+            <span class="md-appbar__crumb-text">{{ $pageTitle }}</span>
         </span>
     </div>
 
@@ -32,7 +32,7 @@
             <i class="fas fa-download"></i>
         </button>
 
-        <a href="{{ route('guide.index') }}" class="md-icon-btn" aria-label="Panduan penggunaan" title="Panduan penggunaan">
+        <a href="{{ route('guide.index') }}" class="md-icon-btn md-appbar__guide" aria-label="Panduan penggunaan" title="Panduan penggunaan">
             <i class="far fa-question-circle"></i>
         </a>
 

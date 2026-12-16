@@ -58,6 +58,33 @@ test('footer menampilkan copyright Kafeinarts dan panel Lainnya tertutup secara 
         ->assertSee('.bottom-more-sheet.is-open { display: block;', false);
 });
 
+test('navbar atas fixed-top dengan tinggi app bar terpusat', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('dashboard.index'))
+        ->assertOk()
+        ->assertSee('fixed-top md-appbar', false)
+        ->assertSee('--appbar-height: 60px', false)
+        ->assertSee('margin-top: var(--appbar-height)', false)
+        ->assertSee('md-appbar__crumb-text', false);
+});
+
+test('konten dan sidebar sama-sama mengisi tinggi viewport', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('dashboard.index'))
+        ->assertOk()
+        ->assertSee('.wrapper > .content-wrapper { flex: 1 0 auto; min-height: 0; }', false)
+        ->assertSee('flex-direction: column', false);
+});
+
+test('mobile mendukung swipe kanan untuk membuka menu drawer', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('dashboard.index'))
+        ->assertOk()
+        ->assertSee("matchMedia('(max-width: 991.98px)')", false)
+        ->assertSee('setMobileDrawer(true)', false)
+        ->assertSee('sidebar-open', false);
+});
+
 test('lonceng navigasi bawah menampilkan jumlah notifikasi belum dibaca', function () {
     NotificationLog::factory()->count(3)->unread()->create();
 

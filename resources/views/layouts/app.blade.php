@@ -28,22 +28,39 @@
         /* ============================================================
            App shell Material 3: top app bar, navigation drawer, konten
            ============================================================ */
-        html { scroll-behavior: smooth; }
-        .wrapper { background: transparent; }
+        html { scroll-behavior: smooth; overscroll-behavior-x: none; }
+        /* Wrapper flex column: konten mengisi sisa viewport dan footer menempel
+           di bawah, sehingga dasar kolom konten sejajar dengan dasar sidebar
+           (fixed setinggi viewport) — tidak pincang di halaman pendek. */
+        .wrapper { background: transparent; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+        .wrapper > .content-wrapper { flex: 1 0 auto; min-height: 0; }
 
         /* -------------------------------------------------- Top app bar */
+        /* Satu sumber tinggi app bar: dipakai header fixed, offset konten,
+           dan tinggi brand sidebar agar semuanya sejajar. */
+        :root { --appbar-height: 60px; }
         .main-header.md-appbar {
-            height: 60px;
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: 0;
+            height: var(--appbar-height);
             padding: 0 8px 0 12px;
             background: var(--md-surface);
             border: 0;
             box-shadow: 0 1px 0 var(--md-outline);
             z-index: 1035;
+            gap: .5rem;
+            /* Geser header mengikuti lebar sidebar (margin-left diatur AdminLTE
+               sesuai status sidebar-mini/sidebar-collapse) tetap halus. */
+            transition: margin-left .25s ease, box-shadow .2s ease;
         }
-        .md-appbar__left, .md-appbar__right { display: flex; align-items: center; }
-        .md-appbar__left { gap: .35rem; min-width: 0; }
-        .md-appbar__right { gap: .2rem; margin-left: auto; }
-        .md-appbar__brand { display: inline-flex; align-items: center; gap: .6rem; margin-left: .25rem; min-width: 0; }
+        .main-header.md-appbar.is-scrolled { box-shadow: var(--md-elev-2); }
+        .md-appbar__left, .md-appbar__right { display: flex; align-items: center; min-width: 0; }
+        .md-appbar__left { gap: .35rem; flex: 1 1 auto; }
+        .md-appbar__right { gap: .2rem; flex: 0 0 auto; margin-left: auto; }
+        .md-appbar__right .dropdown { flex: 0 0 auto; }
+        .md-appbar__brand { display: inline-flex; align-items: center; gap: .6rem; margin-left: .25rem; flex: 0 0 auto; min-width: 0; }
         .md-appbar__brand:hover { text-decoration: none; }
         .md-logo {
             width: 32px; height: 32px; flex: 0 0 32px;
@@ -58,9 +75,12 @@
             display: none; align-items: center; gap: .45rem;
             color: var(--md-on-surface-variant); font-size: .84rem; font-weight: 600;
             border-left: 1px solid var(--md-outline); margin-left: .55rem; padding-left: .85rem;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            flex: 0 1 auto; min-width: 0;
+            white-space: nowrap; overflow: hidden;
         }
+        .md-appbar__crumb-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .md-icon-btn {
+            flex: 0 0 44px;
             width: 44px; height: 44px; border-radius: 50%;
             display: inline-flex; align-items: center; justify-content: center;
             color: #46505f; background: transparent; border: 0;
@@ -101,6 +121,8 @@
 
         /* -------------------------------------------------- Drawer */
         .main-sidebar {
+            height: 100vh;
+            height: 100dvh;
             width: 252px;
             background: var(--md-surface);
             border-right: 1px solid var(--md-outline);
@@ -109,7 +131,7 @@
             overflow-x: hidden;
         }
         .main-sidebar .brand-link {
-            height: 60px;
+            height: var(--appbar-height);
             display: flex;
             align-items: center;
             justify-content: flex-start;
@@ -131,8 +153,8 @@
         .md-brand-copy strong { font-size: .95rem; font-weight: 800; }
         .md-brand-copy small { font-size: .63rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--md-on-surface-variant); }
         .main-sidebar .sidebar { display: flex; flex-direction: column; padding: 8px 10px 0; }
-        /* Tinggi drawer mengikuti tinggi brand bar (60px) agar tidak ada scroll berlebih */
-        .layout-fixed .wrapper .main-sidebar .sidebar { height: calc(100vh - 60px); }
+        /* Tinggi drawer mengikuti tinggi brand bar agar tidak ada scroll berlebih */
+        .layout-fixed .wrapper .main-sidebar .sidebar { height: calc(100vh - var(--appbar-height)); height: calc(100dvh - var(--appbar-height)); }
         .main-sidebar .sidebar nav { flex: 1 0 auto; }
         .main-sidebar .nav-sidebar { gap: 1px; }
         .md-nav-section { margin-top: .85rem; }
@@ -279,9 +301,11 @@
         }
 
         /* -------------------------------------------------- Konten */
-        .content-wrapper { background: transparent; }
+        /* Header fixed keluar dari flow, jadi konten diberi ruang setinggi app bar. */
+        .content-wrapper { background: transparent; margin-top: var(--appbar-height); }
         .app-main { padding: 22px 24px 12px; }
         .main-footer {
+            flex: 0 0 auto;
             background: transparent;
             border-top: 1px solid var(--md-outline);
             color: var(--md-on-surface-variant);
@@ -477,7 +501,10 @@
             .md-ring { display: none; }
             .md-appbar__brand-text span { display: none; }
             .md-appbar__brand-text { font-size: .9rem; }
-            .main-header.md-appbar { height: 56px; }
+            :root { --appbar-height: 56px; }
+            .main-sidebar .brand-link { height: var(--appbar-height); }
+            /* Overlay drawer AdminLTE: cegah scroll konten ikut bergerak di belakang drawer */
+            #sidebar-overlay { overscroll-behavior: contain; }
 
             .bottom-nav {
                 display: flex;
@@ -576,6 +603,14 @@
         @media (max-width: 991.98px) {
             .md-appbar__crumb { display: none !important; }
         }
+        /* Layar sangat kecil: cukup logo + ikon penting agar app bar tidak sesak.
+           Panduan tetap tersedia dari menu akun, sidebar, dan panel "Lainnya". */
+        @media (max-width: 575.98px) {
+            .main-header.md-appbar { padding: 0 4px 0 8px; }
+            .md-appbar__brand { margin-left: 0; }
+            .md-appbar__guide { display: none; }
+            .md-user-chip { margin-left: .15rem; padding-right: .2rem; }
+        }
         @media (max-width: 767.98px) {
             .nav-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
             .nav-tabs .nav-link { white-space: nowrap; padding: .65rem .85rem; }
@@ -589,6 +624,7 @@
         }
 
         @media print {
+            .wrapper { display: block; }
             .main-header, .main-sidebar, .main-footer, .bottom-nav, .bottom-more-sheet, .bottom-more-backdrop, .no-print { display: none !important; }
             .content-wrapper { margin: 0 !important; }
             .app-main { padding: 0 !important; }
@@ -879,6 +915,159 @@
         window.addEventListener('resize', function () {
             if (window.innerWidth >= 768) {
                 closeBottomMore();
+            }
+        });
+
+        /* ---- App bar fixed: bayangan muncul saat halaman digulir ---- */
+        function syncAppbarShadow() {
+            var header = document.querySelector('.main-header.md-appbar');
+
+            if (header) {
+                header.classList.toggle('is-scrolled', window.scrollY > 8);
+            }
+        }
+
+        window.addEventListener('scroll', syncAppbarShadow, { passive: true });
+        document.addEventListener('turbo:load', syncAppbarShadow);
+        syncAppbarShadow();
+
+        /* ---- Mobile: swipe kanan membuka menu (drawer), swipe kiri menutup ----
+           Mengikuti pola PushMenu AdminLTE (sidebar-open/sidebar-collapse/sidebar-closed)
+           supaya overlay, transisi, dan auto-collapse saat resize tetap bekerja.
+           Listener touchstart/touchend di document agar tetap jalan setelah navigasi Turbo. */
+        var mobileDrawerQuery = window.matchMedia('(max-width: 991.98px)');
+        var swipeStart = null;
+        var suppressSwipeClickUntil = 0;
+
+        function setMobileDrawer(open) {
+            var pushmenu = document.querySelector('[data-widget="pushmenu"]');
+
+            if (open) {
+                document.body.classList.remove('sidebar-collapse', 'sidebar-closed');
+                document.body.classList.add('sidebar-open');
+            } else {
+                document.body.classList.remove('sidebar-open');
+                document.body.classList.add('sidebar-collapse', 'sidebar-closed');
+            }
+
+            if (pushmenu) {
+                pushmenu.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+        }
+
+        function mobileDrawerOpen() {
+            return document.body.classList.contains('sidebar-open');
+        }
+
+        document.addEventListener('touchstart', function (event) {
+            swipeStart = null;
+
+            if (!mobileDrawerQuery.matches || event.touches.length !== 1) {
+                return;
+            }
+
+            var sheet = document.getElementById('bottom-more-sheet');
+
+            if (sheet && sheet.classList.contains('is-open')) {
+                return;
+            }
+
+            var touch = event.touches[0];
+            var target = event.target;
+
+            if (!target.closest) {
+                return;
+            }
+
+            swipeStart = {
+                x: touch.clientX,
+                y: touch.clientY,
+                time: Date.now(),
+                edge: touch.clientX <= 32,
+                inHeader: !!target.closest('.main-header.md-appbar'),
+                inSidebar: !!target.closest('.main-sidebar'),
+                onOverlay: !!target.closest('#sidebar-overlay'),
+                /* Area yang memakai geser horizontal sendiri (tabel, tab, carousel) tidak direbut drawer */
+                horizontalArea: !!target.closest('.md-scroll-x, .table-responsive, .nav-tabs, .carousel, [data-no-swipe]'),
+                field: !!target.closest('input, textarea, select, [contenteditable="true"]'),
+                interactive: !!target.closest('a, button')
+            };
+        }, { passive: true });
+
+        document.addEventListener('touchend', function (event) {
+            if (!swipeStart || !mobileDrawerQuery.matches) {
+                swipeStart = null;
+                return;
+            }
+
+            var touch = event.changedTouches[0];
+            var start = swipeStart;
+            swipeStart = null;
+
+            if (!touch || Date.now() - start.time > 800) {
+                return;
+            }
+
+            var dx = touch.clientX - start.x;
+            var dy = touch.clientY - start.y;
+
+            /* Harus dominan horizontal dan cukup jauh agar tidak bentrok dengan scroll vertikal */
+            if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.4) {
+                return;
+            }
+
+            if (!mobileDrawerOpen()) {
+                if (dx <= 0 || start.field) {
+                    return;
+                }
+
+                var canSwipeOpen = start.edge || start.inHeader || (!start.horizontalArea && !start.interactive);
+
+                if (!canSwipeOpen) {
+                    return;
+                }
+
+                setMobileDrawer(true);
+            } else {
+                if (dx >= 0 || !(start.inSidebar || start.onOverlay)) {
+                    return;
+                }
+
+                setMobileDrawer(false);
+            }
+
+            /* Sentuhan yang sama biasanya diikuti click pada elemen di bawah jari;
+               tekan click itu agar tidak ikut memicu tombol/link tujuan geseran. */
+            suppressSwipeClickUntil = Date.now() + 500;
+        }, { passive: true });
+
+        /* Terdaftar sebelum handler pushmenu di bawah agar stopImmediatePropagation
+           juga mencegah penyimpanan state sidebar desktop ikut terpanggil. */
+        document.addEventListener('click', function (event) {
+            if (Date.now() >= suppressSwipeClickUntil) {
+                return;
+            }
+
+            if (event.target.closest && event.target.closest('.main-header.md-appbar, .main-sidebar, #sidebar-overlay, .bottom-nav')) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }
+        }, true);
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && mobileDrawerQuery.matches && mobileDrawerOpen()) {
+                setMobileDrawer(false);
+            }
+        });
+
+        window.addEventListener('resize', function () {
+            var pushmenu = document.querySelector('[data-widget="pushmenu"]');
+
+            if (pushmenu && !mobileDrawerQuery.matches) {
+                pushmenu.setAttribute(
+                    'aria-expanded',
+                    document.body.classList.contains('sidebar-collapse') ? 'false' : 'true'
+                );
             }
         });
 

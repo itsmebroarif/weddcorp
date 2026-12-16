@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/screenshots/dashboard.png" alt="WedFlow CRM — Dashboard" width="100%">
+  <img src="docs/screenshots/dashboard.jpg" alt="WedFlow CRM — Dashboard" width="100%">
 </p>
 
 <h1 align="center">💍 WedFlow CRM</h1>
@@ -19,8 +19,8 @@
   <img src="https://img.shields.io/badge/MySQL-8-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL">
 </p>
 
-> **Status verifikasi — 11 Desember 2026**
-> `132 test lulus / 450 assertion`, Pint bersih, seluruh halaman GET utama merender 200.
+> **Status verifikasi — 16 Desember 2026**
+> `169 test lulus / 603 assertion`, Pint bersih, seluruh halaman GET utama merender 200.
 > Ringkasan lengkap ada di [§9 Laporan Testing](#9-laporan-testing-aplikasi) dan
 > [§10 Laporan Keamanan](#10-laporan-keamanan-pentest-manual).
 
@@ -66,12 +66,39 @@ pembayaran, rundown, sampai portal klien.
 
 | Role | Hak utama |
 |---|---|
-| `admin` | Semua modul, Pengaturan, rotasi API key, Webhook Tester |
-| `coordinator` | Klien, paket (lihat), vendor, rundown, dokumen, spreadsheet (lihat) |
-| `finance` | Pembayaran, pengeluaran, rekap kas, spreadsheet (kelola), dokumen |
+| `super_admin` | Semua izin (16), termasuk Pengaturan, Pengelolaan Akun, Webhook Tester, dan **Reset Data** |
+| `admin` | Semua izin modul & Pengaturan seperti Super Admin, kecuali Reset Data (khusus Super Admin) |
+| `pic` | Operasional: klien (lihat+kelola), paket (lihat), vendor (lihat+kelola), pembayaran (lihat), spreadsheet (lihat), rundown (lihat+kelola), surat (kelola) |
+| `coordinator` | Set izin operasional yang sama dengan PIC |
+| `finance` | Klien/paket/vendor (lihat), pembayaran (lihat+kelola), spreadsheet (lihat+kelola), rundown (lihat), surat (kelola) |
 
 Hak akses dipaksa di **dua lapis**: `Gate` di `AppServiceProvider` dan
-middleware `role` di route. Matriks lengkap ada di [`prd.md` §A2](prd.md).
+middleware `role` di route. Nilai izin per role disimpan sebagai kolom 1/0 di
+tabel `tbl_role` (sumber kebenaran: `app/Modules/Auth/Support/RoleDefaults.php`)
+sehingga Super Admin dapat mengubahnya lewat **Pengaturan → Pengelolaan Akun**
+— perubahan gate langsung berlaku tanpa deploy. Penjelasan lengkap ada di
+[§3.1 Autentikasi & Hak Akses](#31-autentikasi--hak-akses-auth--rbac) dan
+matriks PRD di [`prd.md` §A2](prd.md).
+
+### Snapshot antarmuka
+
+<div align="center">
+
+| | |
+|---|---|
+| ![Halaman login](docs/screenshots/login.jpg) | ![Dashboard](docs/screenshots/dashboard.jpg) |
+| **Login** — semua akun demo + tombol isi otomatis | **Dashboard** — KPI, grafik 6 bulan, acara mendatang |
+| ![Daftar klien](docs/screenshots/clients.jpg) | ![Detail klien](docs/screenshots/client-detail.jpg) |
+| **Daftar Klien** — pencarian & filter pipeline | **Workspace klien** — paket, RAB, vendor, termin, rundown |
+| ![Pembayaran](docs/screenshots/payments.jpg) | ![Spreadsheet RAB](docs/screenshots/spreadsheet-show.jpg) |
+| **Pembayaran** — invoice, termin, void, rekap kas | **Spreadsheet / RAB** — grid auto-save dengan versi |
+| ![Portal klien](docs/screenshots/portal.jpg) | ![Tampilan mobile](docs/screenshots/mobile-dashboard.jpg) |
+| **Portal Klien** — publik via UUID, tanpa data internal | **Mobile** — navbar fixed, bottom nav, swipe kanan membuka menu |
+
+</div>
+
+Snapshot per modul ada di [§3 Tutorial Penggunaan](#3-tutorial-penggunaan);
+semua berkasnya di [`docs/screenshots/`](docs/screenshots/).
 
 ---
 
@@ -112,7 +139,9 @@ php artisan serve
 
 | Role | Email | Password |
 |---|---|---|
+| Super Admin | `superadmin@wedflow.test` | `password` |
 | Admin | `admin@wedflow.test` | `password` |
+| PIC | `pic@wedflow.test` | `password` |
 | Koordinator | `coordinator@wedflow.test` | `password` |
 | Keuangan | `finance@wedflow.test` | `password` |
 
@@ -145,18 +174,122 @@ vendor/bin/pint --dirty --format agent # format kode
 Tutorial ini mengikuti alur kerja nyata sebuah WO: **lead masuk → follow-up →
 deal → persiapan → acara → lunas**.
 
-### 3.1 Masuk dan mengenal layar
+### 3.1 Autentikasi & Hak Akses (Auth + RBAC)
 
-1. Buka `/login`, pilih salah satu kredensial demo (tombol isi otomatis tersedia),
-   lalu klik **Masuk**.
-2. **Sidebar kiri** berisi menu sesuai role; menu yang tidak berhak otomatis
-   disembunyikan dan tetap ditolak di server bila URL diakses langsung.
-3. **Navbar atas** berisi tombol lipat sidebar, lonceng notifikasi, dan menu user
-   (role + keluar).
-4. **Dashboard** menampilkan KPI lead, deal, omzet, piutang, grafik omzet & lead
-   6 bulan, klien terbaru, pembayaran terbaru, dan acara 30 hari ke depan.
+<p align="center">
+  <img src="docs/screenshots/login.jpg" alt="Halaman login WedFlow CRM" width="420">
+</p>
 
-### 3.2 Alur kerja lengkap (dari lead sampai lunas)
+**Cara masuk**
+
+1. Buka `/login` — halaman ini hanya untuk tamu; pengguna yang sudah masuk
+   otomatis diarahkan ke dashboard.
+2. Isi email dan password. Untuk latihan, kotak **Kredensial Demo** di bawah
+   form mencantumkan kelima akun demo beserta tombol
+   **Isi Kredensial Demo** yang mengisi email admin dan password `password`
+   secara otomatis — tinggal klik **Masuk**.
+3. Centang **Ingat saya** bila ingin sesi bertahan lebih lama di perangkat ini.
+4. Berhasil masuk → diarahkan ke **Dashboard** (atau halaman tujuan sebelumnya
+   bila membuka URL internal dari sesi tamu). Email/password salah atau akun
+   berstatus nonaktif → kembali ke form dengan pesan error, email tetap terisi.
+
+**Keamanan sesi**
+
+- Password disimpan sebagai hash bcrypt (cast `password => hashed` di model
+  `User`), tidak pernah disimpan teks biasa.
+- Session ID **diregenerasi** setiap login berhasil (anti session-fixation),
+  dan di-invalidate total saat logout; waktu login terakhir tercatat di
+  `last_login_at`.
+- Login dibatasi `throttle:login` — **5 percobaan per menit per email+IP**
+  untuk menahan brute force.
+- Logout dilakukan lewat menu user di navbar (POST `/logout` ber-CSRF).
+- Sebelum produksi: ganti seluruh password demo, aktifkan
+  `SESSION_ENCRYPT=true`, dan pastikan `APP_DEBUG=false`.
+
+**Role & matriks menu**
+
+Izin per role tersimpan sebagai kolom 1/0 di tabel `tbl_role` dan dibaca
+`RolePermissionService` untuk mendefinisikan semua `Gate` (`@can` di view,
+`authorize()` di FormRequest). Menu yang tidak berhak disembunyikan di UI
+**dan** tetap ditolak server (403) bila URL-nya diakses langsung.
+
+| Menu | Super Admin | Admin | PIC | Koordinator | Keuangan |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Dashboard, Notifikasi, Panduan | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Klien — lihat | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Klien — kelola (tambah/ubah/status) | ✅ | ✅ | ✅ | ✅ | — |
+| Paket & Service Item — lihat | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Paket & Service Item — kelola | ✅ | ✅ | — | — | — |
+| Vendor — lihat / kelola | ✅ / ✅ | ✅ / ✅ | ✅ / ✅ | ✅ / ✅ | ✅ / — |
+| Pembayaran & Pengeluaran — lihat | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Pembayaran & Pengeluaran — kelola | ✅ | ✅ | — | — | ✅ |
+| Surat Menyurat | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Spreadsheet — lihat / kelola grid | ✅ / ✅ | ✅ / ✅ | ✅ / — | ✅ / — | ✅ / ✅ |
+| Rundown & agenda — lihat / kelola | ✅ / ✅ | ✅ / ✅ | ✅ / ✅ | ✅ / ✅ | ✅ / — |
+| Pengaturan, Pengelolaan Akun, Webhook Tester | ✅ | ✅ | — | — | — |
+| Reset Data | ✅ | — | — | — | — |
+
+Sumber matriks: `app/Modules/Auth/Support/RoleDefaults.php` (nilai awal
+`tbl_role`, dapat dipulihkan dengan `RoleSeeder`). PIC dan Koordinator
+memakai set izin operasional yang sama; Super Admin tidak dapat mengubah
+izin rolenya sendiri.
+
+**Mengelola akun pengguna**
+
+Super Admin dapat membuka **Pengaturan → Pengelolaan Akun** untuk membuat
+akun baru — role yang dapat dibuat dari UI hanya **PIC** dan **Koordinator**
+(`UserRole::manageable()`); akun Super Admin/Admin dibuat lewat seeder.
+Dari halaman yang sama akun dapat diubah role-nya, password-nya direset,
+dinonaktifkan (akun nonaktif langsung ditolak saat login), dan izin per
+role diatur lewat sakelar 1/0 yang langsung memengaruhi gate.
+
+**Dua pengecualian tanpa login sesi**
+
+| Jalur | Pengganti login | Catatan |
+|---|---|---|
+| Portal Klien (`/client-portal/{uuid}`) | UUID klien sebagai rahasia | Tanpa HPP/margin, throttle 60/menit — lihat [§3.4 Panduan per modul](#34-panduan-per-modul) |
+| Webhook lead (`POST /api/v1/leads/incoming`) | Header `X-CRM-API-KEY` | Dibandingkan `hash_equals()`, fail-closed bila kosong — lihat [§2](#kredensial-demo) |
+
+### 3.2 Mengenal layar & navigasi
+
+1. **Navbar atas bersifat `fixed-top`** — selalu terlihat saat halaman
+   digulir, berisi tombol lipat sidebar, brand, judul halaman, tanggal,
+   lonceng notifikasi (badge jumlah belum dibaca + tandai semua dibaca),
+   dan menu user (role, panduan, pengaturan, keluar). Tombol **instal**
+   muncul hanya bila browser mendukung PWA. Saat halaman digulir, navbar
+   fixed mendapatkan bayangan halus sebagai penanda posisi.
+2. **Sidebar kiri** (desktop) berisi menu sesuai role bab 3.1; tombol garis
+   tiga melipatnya menjadi rail ikon dan keadaannya diingat antar-halaman.
+3. **Di ponsel**, menu utama pindah ke **bottom nav**: Dashboard, Klien,
+   Presentasi, Notifikasi, dan **Lainnya** untuk seluruh menu lain dalam
+   panel grid. Drawer sidebar juga dapat dibuka dengan **swipe kanan**
+   dari tepi kiri layar atau dari navbar, dan ditutup dengan swipe kiri,
+   ketuk overlay, atau tombol Escape.
+
+<p align="center">
+  <img src="docs/screenshots/dashboard.jpg" alt="Dashboard desktop" width="100%">
+</p>
+
+| | |
+|---|---|
+| ![Dashboard mobile](docs/screenshots/mobile-dashboard.jpg) | ![Menu Lainnya di mobile](docs/screenshots/mobile-lainnya.jpg) |
+| **Dashboard mobile** — navbar fixed + bottom nav | **Panel Lainnya** — semua menu lain dalam satu lembar |
+
+<p align="center">
+  <img src="docs/screenshots/mobile-drawer.jpg" alt="Drawer menu terbuka di mobile" width="340">
+</p>
+
+**Drawer menu di mobile** — terbuka lewat tombol garis tiga atau swipe kanan
+dari tepi kiri; konten di belakangnya meredup, swipe kiri menutupnya.
+
+<p align="center">
+  <img src="docs/screenshots/mobile-clients.jpg" alt="Daftar klien di mobile" width="340">
+</p>
+
+**Daftar klien di mobile** — tabel berubah menjadi kartu yang nyaman disentuh;
+navbar tetap fixed dan filter tetap dapat diakses.
+
+### 3.3 Alur kerja lengkap (dari lead sampai lunas)
 
 | # | Langkah | Menu / aksi | Hasil |
 |---|---|---|---|
@@ -178,10 +311,14 @@ deal → persiapan → acara → lunas**.
 > Transisi status yang tidak valid (mis. `Inquiry → Deal`) ditolak dan
 > menampilkan pesan error, bukan error 500.
 
-### 3.3 Panduan per modul
+### 3.4 Panduan per modul
 
 <details open>
 <summary><b>Dashboard</b></summary>
+
+<img src="docs/screenshots/dashboard-scroll.jpg" alt="Dashboard saat digulir — navbar tetap fixed di atas" width="100%">
+
+<img src="docs/screenshots/presentation.jpg" alt="Mode presentasi bisnis" width="100%">
 
 - **KPI**: lead bulan ini, deal/persiapan bulan ini, omzet bulan ini
   (pembayaran `paid`), dan piutang (`total_budget` klien − pembayaran `paid`).
@@ -192,6 +329,12 @@ deal → persiapan → acara → lunas**.
 
 <details>
 <summary><b>Klien & Pipeline</b></summary>
+
+<img src="docs/screenshots/clients.jpg" alt="Daftar klien" width="100%">
+
+<img src="docs/screenshots/client-detail.jpg" alt="Workspace detail klien" width="100%">
+
+<img src="docs/screenshots/client-create.jpg" alt="Form tambah klien" width="100%">
 
 - **Daftar klien** mendukung pencarian nama/telepon, filter status, sumber lead,
   dan PIC. Klik nama untuk membuka *workspace* 360°.
@@ -206,6 +349,12 @@ deal → persiapan → acara → lunas**.
 <details>
 <summary><b>Paket & Item Layanan</b></summary>
 
+<img src="docs/screenshots/packages.jpg" alt="Daftar paket" width="100%">
+
+<img src="docs/screenshots/package-detail.jpg" alt="Detail paket dan builder item" width="100%">
+
+<img src="docs/screenshots/service-items.jpg" alt="Katalog service item" width="100%">
+
 1. **Item Layanan → Tambah**: isi kategori, satuan, HPP, harga jual, vendor default.
 2. **Paket → Tambah**: isi nama, harga dasar, aktif/nonaktif.
 3. Buka detail paket → **Builder**: pilih item + qty, harga custom bila perlu.
@@ -217,6 +366,8 @@ deal → persiapan → acara → lunas**.
 <details>
 <summary><b>Vendor</b></summary>
 
+<img src="docs/screenshots/vendors.jpg" alt="Daftar vendor" width="100%">
+
 - Kelola **Kategori Vendor** lebih dulu, lalu **Vendor** (kontak, kategori, alamat).
 - Tugaskan vendor ke klien dari workspace klien: harga sepakat, status
   (`pending/confirmed/paid/cancelled`), dan sisa kewajiban.
@@ -225,6 +376,10 @@ deal → persiapan → acara → lunas**.
 
 <details>
 <summary><b>Pembayaran, Termin & Pengeluaran</b></summary>
+
+<img src="docs/screenshots/payments.jpg" alt="Rekap pembayaran dan invoice" width="100%">
+
+<img src="docs/screenshots/expenses.jpg" alt="Daftar pengeluaran" width="100%">
 
 - Tambah **termin** di workspace klien (mis. DP 30%, pelunasan 70%).
 - **Catat pembayaran** dari menu Pembayaran: pilih klien + termin, isi nominal,
@@ -239,6 +394,10 @@ deal → persiapan → acara → lunas**.
 <details>
 <summary><b>Spreadsheet / RAB</b></summary>
 
+<img src="docs/screenshots/spreadsheets.jpg" alt="Daftar spreadsheet" width="100%">
+
+<img src="docs/screenshots/spreadsheet-show.jpg" alt="Grid spreadsheet RAB" width="100%">
+
 1. **Spreadsheet → Baru**: pilih klien, tipe (RAB, cashflow, guest list, seating, custom).
 2. Klik sel untuk mengedit (contenteditable). Perubahan disimpan otomatis
    dengan debounce ±1,5 detik.
@@ -249,6 +408,12 @@ deal → persiapan → acara → lunas**.
 
 <details>
 <summary><b>Dokumen & Template Surat</b></summary>
+
+<img src="docs/screenshots/documents.jpg" alt="Daftar surat menyurat" width="100%">
+
+<img src="docs/screenshots/document-detail.jpg" alt="Detail dokumen dan finalisasi" width="100%">
+
+<img src="docs/screenshots/document-templates.jpg" alt="Template dokumen" width="100%">
 
 - **Template Dokumen**: tulis HTML surat dengan merge tag, contoh
   `{{nama_pria}}`, `{{nama_wanita}}`, `{{nomor_surat}}`, `{{tanggal_nikah}}`,
@@ -267,6 +432,8 @@ deal → persiapan → acara → lunas**.
 <details>
 <summary><b>Notifikasi</b></summary>
 
+<img src="docs/screenshots/notifications.jpg" alt="Halaman notifikasi" width="100%">
+
 - Lonceng menampilkan jumlah belum dibaca.
 - Halaman Notifikasi menampilkan 60 log terbaru; bisa tandai satu, tandai semua,
   atau **Kirim Ulang** untuk log yang gagal.
@@ -275,6 +442,12 @@ deal → persiapan → acara → lunas**.
 
 <details>
 <summary><b>Pengaturan (admin)</b></summary>
+
+<img src="docs/screenshots/settings.jpg" alt="Halaman pengaturan perusahaan" width="100%">
+
+<img src="docs/screenshots/settings-appearance.jpg" alt="Pengaturan tampilan skin dan warna aksen" width="100%">
+
+<img src="docs/screenshots/webhook-tester.jpg" alt="Webhook Tester" width="100%">
 
 - **Perusahaan**: nama, alamat, telepon, email, rekening, logo (Base64/URL).
 - **WhatsApp**: aktif/nonaktif, URL gateway, token (terenkripsi), nomor admin,
@@ -288,6 +461,8 @@ deal → persiapan → acara → lunas**.
 <details>
 <summary><b>Portal Klien</b></summary>
 
+<img src="docs/screenshots/portal.jpg" alt="Portal klien publik" width="100%">
+
 - Buka detail klien → tombol **Portal Klien**.
 - URL: `/client-portal/{uuid}` — tanpa login, hanya menampilkan nama, tanggal,
   venue, paket, rincian harga jual, termin, pembayaran, dan rundown.
@@ -295,6 +470,19 @@ deal → persiapan → acara → lunas**.
   UUID salah/tidak ada → 404.
 - Perlakukan URL ini seperti tautan rahasia: siapa pun yang memilikinya bisa
   membuka portal. Jangan sebarkan ke grup publik.
+</details>
+
+<details>
+<summary><b>Panduan di Dalam Aplikasi (/panduan)</b></summary>
+
+<img src="docs/screenshots/guide.jpg" alt="Halaman panduan penggunaan di dalam aplikasi" width="100%">
+
+- Menu **Panduan** di sidebar berisi tutorial berbahasa santai untuk semua
+  anggota tim: mulai cepat (termasuk login dan mengenal menu), tahapan klien,
+  paket & vendor, uang masuk-keluar, surat & RAB, sampai presentasi & laporan.
+- Istilah yang sering muncul (tahapan, termin, piutang, RAB, omzet) dijelaskan
+  di kartu samping dengan kalimat sederhana.
+- Halaman ini cocok dibuka oleh pengguna baru sebelum mencoba data demo.
 </details>
 
 ---
@@ -453,6 +641,8 @@ tests/                             # Unit + Feature (Pest)
 | `Modules/Auth/Models/User.php` | Cast, `isAdmin()`, `isCoordinator()`, `isFinance()`, `roleLabel()`, relasi `assignedClients()`, `receivedPayments()` |
 | `Modules/Auth/Http/Controllers/LoginController.php` | `show()` form login; `store()` autentikasi + regenerate session + `last_login_at`; `destroy()` logout + invalidate |
 | `Modules/Auth/Http/Requests/LoginRequest.php` | `authorize()`, `rules()` email/password, `messages()`, `attributes()` |
+| `Modules/Auth/Services/RolePermissionService.php` | `allows()` membaca izin 1/0 dari `tbl_role` (cache per request) untuk gate `@can` |
+| `Modules/Auth/Support/RoleDefaults.php` | Nilai awal izin 5 role; dipakai migrasi bootstrap & `RoleSeeder` |
 | `Modules/Auth/Routes/web.php` | `GET/POST /login` (guest, POST `throttle:login`), `POST /logout` (auth) |
 | `resources/views/auth/login.blade.php` | Halaman login + tombol isi kredensial demo |
 
@@ -910,7 +1100,7 @@ settings, audit_logs
 
 | Item | Nilai |
 |---|---|
-| Tanggal | 11 Desember 2026 |
+| Tanggal | 16 Desember 2026 |
 | PHP | 8.5.12 (NTS, Windows) |
 | Laravel | 13.17 |
 | Database test | SQLite `:memory:` + `RefreshDatabase` |
@@ -925,8 +1115,8 @@ settings, audit_logs
 ### 9.2 Hasil
 
 ```text
-Tests:    132 passed (450 assertions)
-Duration: 7.98s (run terakhir; run dingin ±80 dtk)
+Tests:    169 passed (603 assertions)
+Duration: 53.63s (run 16 Desember 2026; run dingin bisa ±80 dtk)
 Blade:    view:cache berhasil mengompilasi seluruh template
 Pint:     passed
 ```
@@ -953,6 +1143,10 @@ Pint:     passed
 | `SpreadsheetsCrudTest` | Simpan grid, revisi, konflik versi |
 | `NotificationsTest` | Daftar, tandai baca, retry |
 | `SettingsCrudTest` | Simpan pengaturan, enkripsi token, rotasi API key, tes WA tanpa nomor |
+| `MobileNavigationTest` | Bottom nav mobile, panel Lainnya per role, navbar `fixed-top`, tinggi konten-sidebar sejajar, swipe kanan drawer |
+| `AccountManagementTest` | Pengelolaan akun (buat/ubah PIC & Koordinator), reset password, akun nonaktif, izin `tbl_role` 1/0 |
+| `AgendaKanbanTest` | Papan kanban agenda per project, pindah kolom tanpa mengubah status klien, isolasi antar-project |
+| `DashboardPresentationTest` | Presentasi bisnis, ganti rentang bulan, identitas perusahaan, cetak PDF, aset PWA |
 | `CoreSupportTest` (Unit) | Rupiah, Terbilang, PhoneNormalizer, RomanMonth, **HtmlSanitizer**, transisi enum |
 
 ### 9.4 Apakah sudah sesuai PRD?
@@ -962,7 +1156,7 @@ terverifikasi otomatis. Beberapa item PRD sengaja belum diimplementasikan.**
 
 | Area | Status | Catatan |
 |---|---|---|
-| Auth, RBAC, layout, database | ✅ Sesuai | 3 role, gate, 28 migrasi |
+| Auth, RBAC, layout, database | ✅ Sesuai | 5 role dengan izin 1/0 di `tbl_role`, gate per modul, 28 migrasi |
 | Lead capture + webhook + tester | ✅ Sesuai | Dedupe, rate limit, notifikasi |
 | Pipeline & riwayat status | ✅ Sesuai | Transisi tidak valid ditolak |
 | Paket, snapshot, margin | ✅ Sesuai | Harga klien tidak ikut berubah |
@@ -1110,6 +1304,7 @@ UUID tetap menjadi rahasia utama; tautan portal diperlakukan seperti token.
 | `could not find driver` saat test | `pdo_sqlite` belum aktif. Jalankan `php -d extension=pdo_sqlite vendor/bin/pest` atau aktifkan di `php.ini` |
 | `Unable to locate file in Vite manifest` | Aset Vite belum dibangun: `npm install && npm run build`, atau pakai aset statis `public/template` |
 | Sidebar/grafik tidak muncul | Pastikan `public/template/plugins/...` ada dan tidak diblokir server |
+| Menu mobile tidak terbuka dengan swipe | Swipe kanan harus dimulai dari tepi kiri (≤32px) atau navbar dan hanya pada lebar ≤991px; area yang digeser horizontal sendiri (tabel, tab) dikecualikan agar tidak terganggu |
 | Grafik kosong | Belum ada pembayaran `paid`/lead pada 6 bulan terakhir — data nol tetap valid |
 | Login selalu gagal | Cek `php artisan migrate:fresh --seed`; pastikan memakai email demo yang benar |
 | Webhook 401 | Header `X-CRM-API-KEY` tidak cocok. Lihat hint 4 karakter terakhir di Pengaturan |
@@ -1125,8 +1320,11 @@ UUID tetap menjadi rahasia utama; tautan portal diperlakukan seperti token.
 
 - **[`prd.md`](prd.md)** — PRD v3.0: kebutuhan produk, arsitektur, kontrak
   service, katalog route, kamus 26 tabel, playbook delivery.
-- **[`docs/screenshots/`](docs/screenshots/)** — snapshot antarmuka
-  (login, dashboard, klien, detail klien, pembayaran, pengaturan).
-- **[`docs/screenshots/dashboard.png`](docs/screenshots/dashboard.png)** — gambar header README.
+- **[`docs/screenshots/`](docs/screenshots/)** — 28 snapshot antarmuka terbaru
+  (login, dashboard & presentasi, klien & detailnya, paket, vendor, pembayaran,
+  pengeluaran, dokumen & templatenya, spreadsheet/RAB, notifikasi, pengaturan,
+  webhook tester, panduan, portal klien, dan tampilan mobile termasuk drawer
+  swipe & panel Lainnya).
+- **[`docs/screenshots/dashboard.jpg`](docs/screenshots/dashboard.jpg)** — gambar header README.
 
 **Lisensi:** MIT — lihat `LICENSE` bila tersedia.
